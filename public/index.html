@@ -1470,7 +1470,7 @@ function onCartChange(id){
 
 /* NAV */
 /* нижнее меню: залитые иконки, корзина — круглая кнопка по центру */
-const TABS=[['catalog','gridF'],['auction','gavel'],['favs','heartF'],['cart','bagF'],['profile','userF']];
+const TABS=[['catalog','gridF'],['auction','gavel'],['cart','bagF'],['profile','userF']];
 I.gridF='<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" fill="currentColor" stroke="none"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2" fill="currentColor" stroke="none"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2" fill="currentColor" stroke="none"/><rect x="13" y="13" width="7.5" height="7.5" rx="2" fill="currentColor" stroke="none"/>';
 I.heartF='<path d="M12 20s-7.5-4.7-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.3 12 20 12 20z" fill="currentColor"/>';
 I.userF='<circle cx="12" cy="8" r="4.2" fill="currentColor" stroke="none"/><path d="M4 20.2c.9-4 4.1-6.2 8-6.2s7.1 2.2 8 6.2a.9.9 0 0 1-.9 1.1H4.9a.9.9 0 0 1-.9-1.1z" fill="currentColor" stroke="none"/>';
@@ -1480,7 +1480,7 @@ function renderNav(bump){
   const nav=$('nav');const c=cartCount();nav.setAttribute('aria-label',tr('menu'));
   nav.querySelectorAll('button').forEach(b=>b.remove());
   TABS.forEach(([k,icn])=>{
-    const b=document.createElement('button');const on=S.tab===k;b.className='press'+(on?' on':'')+(k==='favs'?' nav-c':'');b.dataset.tab=k;
+    const b=document.createElement('button');const on=(S.tab==='favs'?'profile':S.tab)===k;b.className='press'+(on?' on':'')+(k==='favs'?' nav-c':'');b.dataset.tab=k;
     if(k==='favs')b.setAttribute('aria-label',tr('favs')+(S.favs.length?', '+S.favs.length:''));
     if(on)b.setAttribute('aria-current','page');
     b.innerHTML=ic(icn,'fillable')+(k==='favs'?'':'<span>'+esc(tr(k))+'</span>')+(k==='favs'&&S.favs.length?`<b class="bdg" aria-hidden="true">${S.favs.length}</b>`:'')+(k==='cart'&&c?`<b class="bdg${bump&&c!==lastCount?' pop':''}"><span class="sr-only">, </span>${c}<span class="sr-only"> ${esc(tr('qtyU'))}</span></b>`:'')+(k==='auction'&&AUC.data&&AUC.data.current?'<i class="ldot"></i>':'');
@@ -1832,9 +1832,11 @@ function openProduct(id){
   }
   const upd=()=>{sh.el.querySelector('#qm').disabled=q<=1;sh.el.querySelector('#pTotRow').style.display=q>1?'':'none';sh.el.querySelector('#qv').textContent=q;sh.el.querySelector('#pTot').textContent=num(q*it.price_uzs);sh.el.querySelector('#pEach').textContent=q>1?num(it.price_uzs)+' × '+q:'';
     /* итог прямо на кнопке: «В корзину · 2 074 000 сум» */
-    const pa=sh.el.querySelector('#pAdd');if(pa&&!pa.disabled){pa.classList.toggle('two',q>1);
-      pa.innerHTML=q>1?'<span class="pa-t">'+esc(tr(inCart?'updCart':'addToCart'))+'</span><span class="pa-s">'+num(q*it.price_uzs)+' '+esc(tr('sum'))+'</span>':ic('bag')+esc(tr(inCart?'updCart':'addToCart'));
-      pa.setAttribute('aria-label',tr(inCart?'updCart':'addToCart')+(q>1?' · '+num(q*it.price_uzs)+' '+tr('sum'):''));}};upd();
+    /* надпись: «В корзину» — товара ещё нет; «Уже в корзине» — столько же уже лежит; «Изменить в корзине» — выбрали другое количество */
+    const pa=sh.el.querySelector('#pAdd');if(pa&&!pa.disabled){pa.classList.add('two');
+      const lbl=tr(!inCart?'addToCart':q===S.cart[id]?'inCartT':'updCart'),sm=num(q*it.price_uzs)+' '+tr('sum');
+      pa.innerHTML='<span class="pa-t">'+esc(lbl)+'</span><span class="pa-s">'+esc(sm)+'</span>';
+      pa.setAttribute('aria-label',lbl+' · '+sm);}};upd();
   sh.el.querySelector('#qm').onclick=()=>{if(q>1){q--;hap('sel');upd();}};
   sh.el.querySelector('#qp').onclick=()=>{q++;hap('sel');upd();};
   sh.el.querySelector('#pAdd').onclick=()=>{hap('medium');setQty(id,q);closeSheet();toast(tr('added'),'bag');};
@@ -2737,7 +2739,8 @@ Object.assign(T.ru,{promoL:'Промокод',promoP:'Введите промо�
 Object.assign(T.uz,{promoL:'Promokod',promoP:'Promokodni kiriting',promoApply:'Qo‘llash',promoT:'Promokod',promoOk:'Qo‘llandi: {x} chegirma',promoMin:'{x} dan buyurtmaga ishlaydi',promoRm:'Olib tashlash',
   promoEmpty:'Promokodni kiriting',promoBad:'Bunday promokod yo‘q yoki u endi amal qilmaydi',promoUsed:'Siz bu promokoddan foydalangansiz',promoNet:'Aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring',promoDone:'Promokod qo‘llandi'});
 T.ru.disc='Скидка по промокоду';T.uz.disc='Promokod chegirmasi';
-['disc','promoL','promoP','promoApply','promoT','promoOk','promoMin','promoRm','promoEmpty','promoBad','promoUsed','promoNet','promoDone'].forEach(k=>T.uzc[k]=toCyr(T.uz[k]));
+T.ru.updCart='Изменить в корзине';T.uz.updCart='Savatda o‘zgartirish';T.ru.inCartT='Уже в корзине';T.uz.inCartT='Savatda bor';
+['disc','updCart','inCartT','promoL','promoP','promoApply','promoT','promoOk','promoMin','promoRm','promoEmpty','promoBad','promoUsed','promoNet','promoDone'].forEach(k=>T.uzc[k]=toCyr(T.uz[k]));
 
 /* BOOT */
 (function boot(){
