@@ -1028,6 +1028,22 @@ input.inp[type="datetime-local"]{-webkit-appearance:none;appearance:none;display
 /* «летящий» товар в корзину */
 .fly{position:fixed;z-index:95;pointer-events:none;border-radius:16px;background:var(--tile);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .fly img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+/* ===== нижнее меню: залитые иконки + круглая кнопка корзины по центру ===== */
+.nav{align-items:center;gap:0;overflow:visible}
+.nav .ind{transition:transform .6s var(--spring),width .6s var(--spring),opacity .25s}
+.nav button{min-width:62px;padding:0 8px;font-size:10.5px;font-weight:600}
+.nav button svg{width:23px;height:23px}
+.nav button.on svg.fillable{fill-opacity:1}
+.nav button.nav-c{width:60px;min-width:60px;height:60px;padding:0;margin:-8px 6px;border-radius:50%;gap:0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent));color:var(--on-accent,#fff);
+  box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 42%,transparent),0 2px 6px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.28)}
+.nav button.nav-c svg{width:26px;height:26px;transform:none}
+.nav button.nav-c.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent),0 8px 22px color-mix(in srgb,var(--accent) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
+html[data-theme="dark"] .nav button.nav-c,html[data-theme="dark"] .nav button.nav-c.on{color:#0E1420}
+.nav button.nav-c:active{transform:scale(.93)}
+.nav button:not(.nav-c) .bdg{top:3px;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 4px;font-size:10px;box-shadow:0 0 0 2px var(--surface)}
+.nav .nav-c .bdg{top:4px;left:auto;right:2px;background:var(--surface);color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+@media (max-width:369px){.nav button{min-width:54px;padding:0 5px;font-size:10px}.nav button.nav-c{width:54px;min-width:54px;height:54px;margin:-6px 3px}}
 /* промокод в корзине и список промокодов у владельца */
 .promo-l{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin-bottom:10px}
 .promo-l .i{width:18px;height:18px;color:var(--gold,var(--accent))}
@@ -1260,7 +1276,7 @@ const I={
  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',repeat:'<path d="M4 12a7 7 0 0 1 12-4.9L19 10M20 12a7 7 0 0 1-12 4.9L5 14M19 5v5h-5M5 19v-5h5"/>',
  phone:'<path d="M6.5 3.5h3l1.5 4-2 1.3a10 10 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>',
  sparkle:'<path d="M12 3.5l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z"/>',
- gavel:'<path d="M13.5 4.5l6 6M10.5 7.5l6 6M12 6l-4 4 6 6 4-4z"/><path d="M10 12l-6 6.5"/><path d="M3.5 21h8"/>',
+ gavel:'<rect x="8.6" y="5.6" width="10.8" height="5.4" rx="1.2" transform="rotate(45 14 8.3)" fill="currentColor"/><path d="M11.8 10.5L4.6 17.7" stroke-width="2.6"/><rect x="3" y="19.7" width="10" height="1.9" rx=".95" fill="currentColor" stroke="none"/>',
  bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -1453,21 +1469,27 @@ function onCartChange(id){
 }
 
 /* NAV */
-const TABS=[['catalog','grid'],['auction','gavel'],['cart','bag'],['profile','user']];
+/* нижнее меню: залитые иконки, корзина — круглая кнопка по центру */
+const TABS=[['catalog','gridF'],['auction','gavel'],['favs','heartF'],['cart','bagF'],['profile','userF']];
+I.gridF='<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" fill="currentColor" stroke="none"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2" fill="currentColor" stroke="none"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2" fill="currentColor" stroke="none"/><rect x="13" y="13" width="7.5" height="7.5" rx="2" fill="currentColor" stroke="none"/>';
+I.heartF='<path d="M12 20s-7.5-4.7-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.3 12 20 12 20z" fill="currentColor"/>';
+I.userF='<circle cx="12" cy="8" r="4.2" fill="currentColor" stroke="none"/><path d="M4 20.2c.9-4 4.1-6.2 8-6.2s7.1 2.2 8 6.2a.9.9 0 0 1-.9 1.1H4.9a.9.9 0 0 1-.9-1.1z" fill="currentColor" stroke="none"/>';
+I.bagF='<path d="M5 8.5h14l-1.1 10.8a2 2 0 0 1-2 1.7H8.1a2 2 0 0 1-2-1.7z" fill="currentColor"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" stroke-width="2"/>';
 let lastCount=0;
 function renderNav(bump){
   const nav=$('nav');const c=cartCount();nav.setAttribute('aria-label',tr('menu'));
   nav.querySelectorAll('button').forEach(b=>b.remove());
   TABS.forEach(([k,icn])=>{
-    const b=document.createElement('button');const on=(S.tab==='favs'?'profile':S.tab)===k;b.className='press'+(on?' on':'');b.dataset.tab=k;
+    const b=document.createElement('button');const on=S.tab===k;b.className='press'+(on?' on':'')+(k==='favs'?' nav-c':'');b.dataset.tab=k;
+    if(k==='favs')b.setAttribute('aria-label',tr('favs')+(S.favs.length?', '+S.favs.length:''));
     if(on)b.setAttribute('aria-current','page');
-    b.innerHTML=ic(icn,'fillable')+'<span>'+esc(tr(k))+'</span>'+(k==='cart'&&c?`<b class="bdg${bump&&c!==lastCount?' pop':''}"><span class="sr-only">, </span>${c}<span class="sr-only"> ${esc(tr('qtyU'))}</span></b>`:'')+(k==='auction'&&AUC.data&&AUC.data.current?'<i class="ldot"></i>':'');
+    b.innerHTML=ic(icn,'fillable')+(k==='favs'?'':'<span>'+esc(tr(k))+'</span>')+(k==='favs'&&S.favs.length?`<b class="bdg" aria-hidden="true">${S.favs.length}</b>`:'')+(k==='cart'&&c?`<b class="bdg${bump&&c!==lastCount?' pop':''}"><span class="sr-only">, </span>${c}<span class="sr-only"> ${esc(tr('qtyU'))}</span></b>`:'')+(k==='auction'&&AUC.data&&AUC.data.current?'<i class="ldot"></i>':'');
     b.onclick=()=>go(k);nav.appendChild(b);
   });
   lastCount=c;
   requestAnimationFrame(moveInd);
 }
-function moveInd(sq){const b=$('nav').querySelector('button.on');if(!b)return;const ind=$('ind');ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft-5}px)`;if(sq){const n=$('nav');n.classList.remove('squish');void n.offsetWidth;n.classList.add('squish');}}
+function moveInd(sq){const b=$('nav').querySelector('button.on');const ind=$('ind');ind.style.opacity=b&&!b.classList.contains('nav-c')?'':'0';if(!b||b.classList.contains('nav-c'))return;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft-5}px)`;if(sq){const n=$('nav');n.classList.remove('squish');void n.offsetWidth;n.classList.add('squish');}}
 function go(tab){
   if(S.tab===tab){window.scrollTo({top:0,behavior:'smooth'});return;}
   hap('sel');S.tab=tab;setTimeout(()=>moveInd(true),0);
@@ -1718,7 +1740,7 @@ function skeleton(){$('grid').innerHTML=Array.from({length:6},()=>`<div class="s
 function setFavBtn(b,on,name){if(!b)return;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',tr(on?'favDelA':'favAddA')+(name?': '+name:''));}
 function toggleFav(id,btn){
   const on=!S.favs.includes(id);
-  S.favs=on?S.favs.concat([id]):S.favs.filter(x=>x!==id);save('favs',S.favs);
+  S.favs=on?S.favs.concat([id]):S.favs.filter(x=>x!==id);save('favs',S.favs);renderNav();
   hap(on?'medium':'light');toast(tr(on?'favAdd':'favDel'),'heart');
   const nm=S.byId[id]&&S.byId[id].name;
   const c=cardCache[id];if(c){const f=c.querySelector('.fav');setFavBtn(f,on,nm);f.classList.remove('pop');void f.offsetWidth;if(on)f.classList.add('pop');}
