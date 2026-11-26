@@ -1044,15 +1044,15 @@ html[data-theme="dark"] .nav button.nav-c,html[data-theme="dark"] .nav button.na
 .nav button:not(.nav-c) .bdg{top:3px;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 4px;font-size:10px;box-shadow:0 0 0 2px var(--surface)}
 .nav .nav-c .bdg{top:4px;left:auto;right:2px;background:var(--surface);color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 /* меню крупнее: выше кнопки, больше иконки и подписи; панели над ним подняты на ту же высоту */
-.nav{padding:5px;width:calc(100% - 2*var(--gx,16px));max-width:500px}
+.nav{padding:5px;width:calc(100% - 2*var(--gx,16px) - 24px);max-width:420px}
 .nav .ind{top:5px;left:5px;height:calc(100% - 10px)}
-.nav button{flex:1 1 0;height:62px;min-width:0;padding:0 6px;gap:5px;font-size:12px}
-.nav button svg{width:27px;height:27px}
-.nav button:not(.nav-c) .bdg{top:5px;left:calc(50% + 9px);min-width:19px;height:19px;font-size:11px}
-.dock,.cbar{bottom:calc(96px + var(--safe-bot))}
-.app{padding-bottom:calc(124px + var(--safe-bot))}
-body.has-cbar .app{padding-bottom:calc(190px + var(--safe-bot))}
-@media (max-width:369px){.nav button{padding:0 4px;font-size:11px}.nav button svg{width:25px;height:25px}}
+.nav button{flex:1 1 0;height:56px;min-width:0;padding:0 6px;gap:4px;font-size:11.5px}
+.nav button svg{width:25px;height:25px}
+.nav button:not(.nav-c) .bdg{top:4px;left:calc(50% + 8px);min-width:18px;height:18px;font-size:10.5px}
+.dock,.cbar{bottom:calc(90px + var(--safe-bot))}
+.app{padding-bottom:calc(118px + var(--safe-bot))}
+body.has-cbar .app{padding-bottom:calc(184px + var(--safe-bot))}
+@media (max-width:369px){.nav{width:calc(100% - 2*var(--gx,16px))}.nav button{padding:0 4px;font-size:11px}.nav button svg{width:24px;height:24px}}
 @media (max-width:369px){.nav button.nav-c{width:54px;min-width:54px;height:54px;margin:-6px 3px}}
 /* промокод в корзине и список промокодов у владельца */
 .promo-l{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin-bottom:10px}
