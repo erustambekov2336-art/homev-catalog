@@ -74,7 +74,7 @@ async function render(lot, now, map) {
     offer: await appLink('offer_' + lot.id),
   };
   const name = L.item ? `<a href="${esc(L.item)}">${esc(lot.itemName)}</a>` : esc(lot.itemName);
-  // распродажа: цена растёт от lot.min (старт) до lot.start (максимум)
+  // аукцион: цена растёт от lot.min (старт) до lot.start (максимум)
   const range = `${e('💎')} Цена: <b>${num(lot.min)} → ${num(lot.start)} сум</b> (растёт)`;
   const catLine = cat ? `${e('🏷')} В каталоге: ${num(cat)} сум${pct(lot.min) ? ` · экономия до −${pct(lot.min)}%` : ''}` : null;
   const startsAt = lot.startAt + (lot.paused || 0);
@@ -84,7 +84,7 @@ async function render(lot, now, map) {
 
   if (p.phase === 'scheduled') {
     const mins = Math.max(1, Math.ceil((startsAt - now) / 60000));
-    head = `${e('⏳')} <b>Распродажа через ${mins} мин</b>`;
+    head = `${e('⏳')} <b>Аукцион через ${mins} мин</b>`;
     tail = [
       `${e('⏱')} Старт в ${hm(startsAt)} · лот идёт ${lot.durationMin} мин`,
       'Цена будет расти каждую секунду — самая низкая в первые секунды. Кто первым нажмёт «Забрать», тот и купил.',
@@ -92,25 +92,25 @@ async function render(lot, now, map) {
     rows = [[['Напомнить о старте', '🔔', L.remind]], [['Смотреть другие позиции в каталоге', '🛍', L.cat]]];
   } else if (p.phase === 'live' || p.phase === 'held') {
     const left = Math.max(1, Math.ceil(((p.endAt || now) - now) / 60000));
-    head = `${e('🔴')} <b>LIVE · распродажа идёт</b>`;
+    head = `${e('🔴')} <b>LIVE · аукцион идёт</b>`;
     tail = [
       `${e('🏷')} Цена сейчас: <b>${num(p.price)} сум</b>${pct(p.price) ? ` (−${pct(p.price)}%)` : ''}`,
       `Обновлено в ${hm(now)} · осталось ~${left} мин`,
       p.phase === 'held'
-        ? 'Лот сейчас оформляет покупатель. Если он не успеет за 2 минуты, распродажа продолжится.'
+        ? 'Лот сейчас оформляет покупатель. Если он не успеет за 2 минуты, аукцион продолжится.'
         : 'Цена растёт каждую секунду — успейте дешевле, точная цена в приложении.',
     ];
-    rows = [[['Перейти на распродажу', '🏷', L.auction]], [['Предложить свою цену', '💬', L.offer]], [['Каталог', '🛍', L.cat]]];
+    rows = [[['Перейти на аукцион', '🔨', L.auction]], [['Предложить свою цену', '💬', L.offer]], [['Каталог', '🛍', L.cat]]];
   } else if (p.phase === 'sold') {
     head = `${e('✅')} <b>Продан за ${num(p.price)} сум</b>`;
     tail = ['Следите за каналом: анонс следующего лота — за 5 минут до старта.'];
-    rows = [[['Смотреть другие позиции в каталоге', '🛍', L.cat]], [['Следующие лоты', '🏷', L.auction]]];
+    rows = [[['Смотреть другие позиции в каталоге', '🛍', L.cat]], [['Следующие лоты', '🔨', L.auction]]];
   } else if (p.phase === 'ended') {
-    head = `${e('⌛')} <b>Распродажа завершена</b>`;
+    head = `${e('⌛')} <b>Аукцион завершён</b>`;
     tail = ['Лот ушёл без продажи. Следите за следующими лотами.'];
     rows = [[['Смотреть другие позиции в каталоге', '🛍', L.cat]]];
   } else {
-    head = `<b>Лот снят с распродажи</b>`;
+    head = `<b>Лот снят с аукциона</b>`;
     rows = [[['Смотреть другие позиции в каталоге', '🛍', L.cat]]];
   }
   const text = [head, '', `<b>${name}</b>`, range, catLine, '', ...tail].filter((x) => x !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim();

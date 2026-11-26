@@ -1,5 +1,5 @@
 // Бот в личных сообщениях: приветствие по кнопке «Старт», кнопка «Открыть каталог» внизу,
-// инструкции «Как всё работает», «Распродажа», «Доставка и оплата», канал и связь с админом.
+// инструкции «Как всё работает», «Аукцион», «Доставка и оплата», канал и связь с админом.
 //
 // Адрес: /api/bot — сюда Telegram присылает сообщения (webhook).
 // Подключить один раз после деплоя: откройте в браузере  https://<ваш сайт>/api/bot?setup=1
@@ -12,7 +12,7 @@ import { json, tgApi } from '../lib/tg.mjs';
 
 const CHANNEL = 'https://t.me/maisonforfe';
 const ADMIN = 'maisonforfe1';
-// Как часто выходит новый лот распродажи — поменяйте здесь, если расписание другое
+// Как часто выходит новый лот аукциона — поменяйте здесь, если расписание другое
 const SALE_EVERY = { ru: 'Каждый час', uz: 'Har soatda' };
 
 const site = () => (process.env.URL || '').replace(/\/$/, '');
@@ -25,12 +25,10 @@ const T = {
       '',
       'Иранский фарфор в Ташкенте: сервизы, чайные и кофейные наборы, тарелки, пиалы и посуда для дома.',
       '',
-      '🎁 Новым покупателям — сертификат на <b>500 000 сум</b> к заказу от 3 000 000 сум. Он уже ждёт вас в профиле каталога.',
-      '',
       '🛍 Чтобы выбрать посуду, нажмите <b>«Открыть каталог»</b> — кнопка внизу слева от поля ввода или под сообщением ниже.',
       '🕐 Заказы принимаем <b>24/7</b>.',
       '',
-      'Ниже — как всё устроено: заказ, распродажа, доставка и оплата.',
+      'Ниже — как всё устроено: заказ, аукцион, доставка и оплата.',
     ].join('\n'),
     how: () => [
       '📖 <b>Как сделать заказ</b>',
@@ -39,7 +37,7 @@ const T = {
       '2️⃣ Выберите посуду. Помогут поиск (можно писать и по-русски, и латиницей), категории, фильтр по цене и сортировка. Нажмите ❤️, чтобы сохранить товар в избранное.',
       '3️⃣ Откройте товар: фото можно увеличить, ниже — вещи из той же серии и похожие наборы.',
       '4️⃣ Нажмите <b>«В корзину»</b>, затем в корзине — <b>«Оформить заказ»</b>.',
-      '5️⃣ Укажите имя, телефон и адрес. Сертификат применится сам, если сумма от 3 000 000 сум.',
+      '5️⃣ Укажите имя, телефон и адрес. Есть промокод — введите его в корзине, скидка посчитается сразу.',
       '6️⃣ Подтвердите заказ — он сразу придёт менеджеру.',
       '7️⃣ Менеджер свяжется с вами, уточнит детали и время доставки.',
       '',
@@ -47,9 +45,9 @@ const T = {
       `💬 Вопросы — @${ADMIN}`,
     ].join('\n'),
     sale: () => [
-      '🏷 <b>Как работает распродажа</b>',
+      '🔨 <b>Как работает аукцион</b>',
       '',
-      `🗓 <b>${SALE_EVERY.ru} — новый лот.</b> В распродажу выходит один набор посуды. Ближайшие лоты видно в каталоге: вкладка «Распродажа» → «Скоро». Анонс публикуем в канале за 5 минут до старта.`,
+      `🗓 <b>${SALE_EVERY.ru} — новый лот.</b> На аукцион выходит один набор посуды. Ближайшие лоты видно в каталоге: вкладка «Аукцион» → «Скоро». Анонс публикуем в канале за 5 минут до старта.`,
       '',
       '📈 <b>Цена растёт.</b> На старте лот стоит по самой низкой цене, и каждую секунду цена немного повышается, пока не дойдёт до максимальной.',
       '',
@@ -82,11 +80,11 @@ const T = {
       `💬 Вопросы — @${ADMIN}`,
     ].join('\n'),
     other: () => 'Чтобы выбрать посуду, нажмите <b>«Открыть каталог»</b> — внизу слева от поля ввода или под этим сообщением. Ответы на частые вопросы — кнопками ниже.',
-    open: '🛍 Открыть каталог', sale_btn: '🏷 Распродажа', how_btn: '📖 Как сделать заказ', sale_how: '🏷 Как работает распродажа',
+    open: '🛍 Открыть каталог', sale_btn: '🔨 Аукцион', how_btn: '📖 Как сделать заказ', sale_how: '🔨 Как работает аукцион',
     del_btn: '🚚 Доставка и оплата', chan_btn: '📣 Наш канал', admin_btn: '💬 Написать админу',
     menu: 'Открыть каталог',
-    cmds: [['start', 'Начать и открыть каталог'], ['help', 'Как сделать заказ'], ['sale', 'Как работает распродажа'], ['delivery', 'Доставка и оплата']],
-    descr: 'Maison Forfè — иранский фарфор в Ташкенте.\n\n🛍 Каталог сервизов, чайных и кофейных наборов прямо в Telegram\n🏷 Распродажа: новый лот каждый час, чем раньше — тем дешевле\n🚚 По Ташкенту — на следующий день, оплата при доставке\n📦 По регионам — почтой\n🎁 Сертификат 500 000 сум новым покупателям\n\nНажмите «Старт», чтобы начать.',
+    cmds: [['start', 'Начать и открыть каталог'], ['help', 'Как сделать заказ'], ['sale', 'Как работает аукцион'], ['delivery', 'Доставка и оплата']],
+    descr: 'Maison Forfè — иранский фарфор в Ташкенте.\n\n🛍 Каталог сервизов, чайных и кофейных наборов прямо в Telegram\n🔨 Аукцион: новый лот каждый час, чем раньше — тем дешевле\n🚚 По Ташкенту — на следующий день, оплата при доставке\n📦 По регионам — почтой\n\nНажмите «Старт», чтобы начать.',
     short: 'Иранский фарфор в Ташкенте. Заказы 24/7, доставка по Ташкенту на следующий день.',
   },
   uz: {
@@ -95,12 +93,10 @@ const T = {
       '',
       'Toshkentda Eron chinnisi: servizlar, choy va qahva to‘plamlari, tarelkalar, piyolalar va uy uchun idishlar.',
       '',
-      '🎁 Yangi xaridorlarga — 3 000 000 so‘mdan buyurtmaga <b>500 000 so‘mlik</b> sertifikat. U katalog profilida sizni kutmoqda.',
-      '',
       '🛍 Idish tanlash uchun <b>«Katalogni ochish»</b> tugmasini bosing — u pastda, xabar yozish maydonining chap tomonida yoki quyidagi xabar ostida.',
       '🕐 Buyurtmalar <b>24/7</b> qabul qilinadi.',
       '',
-      'Quyida — hammasi qanday ishlaydi: buyurtma, chegirmalar, yetkazib berish va to‘lov.',
+      'Quyida — hammasi qanday ishlaydi: buyurtma, auksion, yetkazib berish va to‘lov.',
     ].join('\n'),
     how: () => [
       '📖 <b>Qanday buyurtma berish</b>',
@@ -109,7 +105,7 @@ const T = {
       '2️⃣ Idish tanlang: qidiruv (lotin va kirill harflarida), toifalar, narx filtri va saralash yordam beradi. ❤️ — sevimlilarga saqlash.',
       '3️⃣ Mahsulotni oching: rasmni kattalashtirish mumkin, pastda — shu seriyadagi va o‘xshash to‘plamlar.',
       '4️⃣ <b>«Savatga»</b> ni, so‘ng savatda <b>«Buyurtma berish»</b> ni bosing.',
-      '5️⃣ Ism, telefon va manzilni kiriting. Summa 3 000 000 so‘mdan bo‘lsa, sertifikat o‘zi qo‘llanadi.',
+      '5️⃣ Ism, telefon va manzilni kiriting. Promokod bo‘lsa — savatda kiriting, chegirma darhol hisoblanadi.',
       '6️⃣ Buyurtmani tasdiqlang — u darhol menejerga keladi.',
       '7️⃣ Menejer siz bilan bog‘lanib, tafsilotlar va yetkazish vaqtini aniqlaydi.',
       '',
@@ -117,9 +113,9 @@ const T = {
       `💬 Savollar — @${ADMIN}`,
     ].join('\n'),
     sale: () => [
-      '🏷 <b>Chegirmalar qanday ishlaydi</b>',
+      '🔨 <b>Auksion qanday ishlaydi</b>',
       '',
-      `🗓 <b>${SALE_EVERY.uz} — yangi lot.</b> Chegirmaga bitta idishlar to‘plami chiqadi. Yaqin lotlar katalogda: «Chegirmalar» → «Tez orada». E’lon kanalda startdan 5 daqiqa oldin chiqadi.`,
+      `🗓 <b>${SALE_EVERY.uz} — yangi lot.</b> Auksionga bitta idishlar to‘plami chiqadi. Yaqin lotlar katalogda: «Auksion» → «Tez orada». E’lon kanalda startdan 5 daqiqa oldin chiqadi.`,
       '',
       '📈 <b>Narx oshib boradi.</b> Startda lot eng past narxda turadi va har soniyada narx biroz oshadi, maksimal narxga yetguncha.',
       '',
@@ -152,11 +148,11 @@ const T = {
       `💬 Savollar — @${ADMIN}`,
     ].join('\n'),
     other: () => 'Idish tanlash uchun <b>«Katalogni ochish»</b> tugmasini bosing — pastda, xabar maydonining chap tomonida yoki shu xabar ostida. Ko‘p beriladigan savollarga javoblar — quyidagi tugmalarda.',
-    open: '🛍 Katalogni ochish', sale_btn: '🏷 Chegirmalar', how_btn: '📖 Qanday buyurtma berish', sale_how: '🏷 Chegirmalar qanday ishlaydi',
+    open: '🛍 Katalogni ochish', sale_btn: '🔨 Auksion', how_btn: '📖 Qanday buyurtma berish', sale_how: '🔨 Auksion qanday ishlaydi',
     del_btn: '🚚 Yetkazish va to‘lov', chan_btn: '📣 Bizning kanal', admin_btn: '💬 Adminga yozish',
     menu: 'Katalog',
-    cmds: [['start', 'Boshlash va katalogni ochish'], ['help', 'Qanday buyurtma berish'], ['sale', 'Chegirmalar qanday ishlaydi'], ['delivery', 'Yetkazish va to‘lov']],
-    descr: 'Maison Forfè — Toshkentda Eron chinnisi.\n\n🛍 Servizlar, choy va qahva to‘plamlari katalogi Telegramda\n🏷 Chegirmalar: har soatda yangi lot, qancha oldin — shuncha arzon\n🚚 Toshkent bo‘ylab — ertasi kuni, to‘lov yetkazilganda\n📦 Viloyatlarga — pochta orqali\n🎁 Yangi xaridorlarga 500 000 so‘mlik sertifikat\n\nBoshlash uchun «Start» ni bosing.',
+    cmds: [['start', 'Boshlash va katalogni ochish'], ['help', 'Qanday buyurtma berish'], ['sale', 'Auksion qanday ishlaydi'], ['delivery', 'Yetkazish va to‘lov']],
+    descr: 'Maison Forfè — Toshkentda Eron chinnisi.\n\n🛍 Servizlar, choy va qahva to‘plamlari katalogi Telegramda\n🔨 Auksion: har soatda yangi lot, qancha oldin — shuncha arzon\n🚚 Toshkent bo‘ylab — ertasi kuni, to‘lov yetkazilganda\n📦 Viloyatlarga — pochta orqali\n\nBoshlash uchun «Start» ni bosing.',
     short: 'Toshkentda Eron chinnisi. Buyurtmalar 24/7, Toshkent bo‘ylab ertasi kuni yetkazish.',
   },
 };
@@ -166,11 +162,11 @@ const langOf = (from) => (/^uz/i.test(from?.language_code || '') ? 'uz' : 'ru');
 // ВАЖНО: каталог НЕ открываем кнопкой нижней клавиатуры (reply keyboard) — при таком запуске Telegram
 // не передаёт мини-приложению данные пользователя, и в каталоге выходит «Гость».
 // Кнопка внизу — это кнопка меню «Открыть каталог» слева от поля ввода (ставится в setup) и кнопки
-// под сообщениями: при них Telegram передаёт аккаунт, сертификат и заказы подтягиваются.
+// под сообщениями: при них Telegram передаёт аккаунт, заказы и избранное подтягиваются.
 // Убираем старую нижнюю клавиатуру у тех, кому её уже прислали.
 const removeKeyboard = { remove_keyboard: true };
 
-// Кнопки под сообщением: каталог, распродажа, разделы инструкции, канал, админ
+// Кнопки под сообщением: каталог, аукцион, разделы инструкции, канал, админ
 function inlineMenu(t, skip) {
   const rows = [
     [{ text: t.open, web_app: { url: site() } }],

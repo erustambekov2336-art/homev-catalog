@@ -14,8 +14,6 @@ const DAY = 86400000;
 const AFTER_MS = 1 * DAY;
 const MAX_AGE_MS = 7 * DAY;
 const COOLDOWN_MS = 3 * DAY;
-const CERT_AMOUNT = 500000;
-const CERT_MIN = 3000000;
 const siteUrl = () => (process.env.URL || '').replace(/\/$/, '');
 const pause = () => new Promise((r) => setTimeout(r, 60));
 
@@ -23,14 +21,12 @@ const T = {
   ru: {
     hi: (n, s) => `Вы оставили в корзине ${n} ${n === 1 ? 'товар' : n < 5 ? 'товара' : 'товаров'} на <b>${s} сум</b>:`,
     more: (n) => `…и ещё ${n}`,
-    cert: `🎁 Ваш сертификат на ${num(CERT_AMOUNT)} сум применится к этому заказу.`,
     end: 'Товары ждут вас — оформить заказ можно в пару нажатий.',
     open: 'Открыть корзину', off: 'Больше не напоминать',
   },
   uz: {
     hi: (n, s) => `Savatingizda ${n} ta mahsulot qoldi, jami <b>${s} so‘m</b>:`,
     more: (n) => `…va yana ${n} ta`,
-    cert: `🎁 ${num(CERT_AMOUNT)} so‘mlik sertifikatingiz shu buyurtmaga qo‘llanadi.`,
     end: 'Mahsulotlar sizni kutmoqda — buyurtmani bir necha bosishda rasmiylashtirish mumkin.',
     open: 'Savatni ochish', off: 'Boshqa eslatmang',
   },
@@ -55,15 +51,12 @@ export default async () => {
     if (c.remindedAt && c.remindedAt >= c.updatedAt) continue; // эту корзину уже напоминали
     if (c.remindedAt && now - c.remindedAt < COOLDOWN_MS) continue;
 
-    // клиент уже потратил сертификат? — тогда про него не пишем
-    const certUsed = !!(await s.get(`cert/${c.uid}`, { type: 'json' }).catch(() => null));
     const t = T[c.lang === 'ru' ? 'ru' : 'uz'];
     const count = c.items.reduce((a, x) => a + (x[1] || 1), 0);
     const lines = c.items.slice(0, 4).map((x) => `• ${esc(x[2] || 'Товар')}${x[1] > 1 ? ' × ' + x[1] : ''}`);
     if (c.items.length > 4) lines.push(t.more(c.items.length - 4));
     const html = () => [
       t.hi(count, num(c.total)), '', ...lines, '',
-      ...(!certUsed && c.total >= CERT_MIN ? [t.cert, ''] : []),
       t.end,
     ].join('\n');
 

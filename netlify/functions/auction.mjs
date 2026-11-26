@@ -1,4 +1,4 @@
-// Распродажа (бывший «аукцион»): цена растёт от минимума к максимуму. Состояние лота, бронь цены, покупка,
+// Аукцион: цена растёт от минимума к максимуму. Состояние лота, бронь цены, покупка,
 // предложения цены, напоминания и админ-управление. Адрес /api/auction оставлен прежним для совместимости.
 // Все действия — POST /api/auction с полем action. Управлять лотами могут только ADMIN_IDS.
 import { getStore } from '@netlify/blobs';
@@ -109,7 +109,7 @@ const WON_BTN = { ru: ['Посмотреть другие товары', 'Сле
 async function dmWinner(uid, lang, name, price, no) {
   if (!site()) return false;
   const l = /^uz/i.test(lang || '') ? 'uz' : 'ru';
-  return dm(uid, () => WON[l](name, price, no), [[[WON_BTN[l][0], '🛍', site() + '/']], [[WON_BTN[l][1], '🏷', site() + '/?go=auction']]]).catch(() => false);
+  return dm(uid, () => WON[l](name, price, no), [[[WON_BTN[l][0], '🛍', site() + '/']], [[WON_BTN[l][1], '🔨', site() + '/?go=auction']]]).catch(() => false);
 }
 
 export default async (req) => {
@@ -188,9 +188,9 @@ export default async (req) => {
     if (r.err) return json(200, { ok: false, error: r.err });
     const lot = r.lot;
     const text = [
-      `🏷 Распродажа: заказ ${no} — Maison Forfe`, '',
+      `🔨 Аукцион: заказ ${no} — Maison Forfe`, '',
       `• ${lot.itemName} — 1 шт.`,
-      `Цена на распродаже: ${sum(r.price)} (старт ${sum(lot.min)}, максимум ${sum(lot.start)})`, '',
+      `Цена на аукционе: ${sum(r.price)} (старт ${sum(lot.min)}, максимум ${sum(lot.start)})`, '',
       `Итого к оплате: ${sum(r.price)}`, '',
       `Имя: ${form.name}`, `Телефон: ${form.phone}`, `Адрес: ${form.addr}`,
       ...(form.comment ? [`Комментарий: ${form.comment}`] : []), '',
@@ -231,13 +231,13 @@ export default async (req) => {
       return {};
     });
     if (r.err) return json(200, { ok: false, error: r.err });
-    const msg = `💬 Предложение цены на распродаже\n\nЛот: ${lotName}\nПредложение: ${sum(price)}\nОт: ${name || '—'} ${who(user)}\nТелефон: ${phone}\n\nРешение — в мини-аппе: Профиль → Управление распродажей.`;
+    const msg = `💬 Предложение цены на аукционе\n\nЛот: ${lotName}\nПредложение: ${sum(price)}\nОт: ${name || '—'} ${who(user)}\nТелефон: ${phone}\n\nРешение — в мини-аппе: Профиль → Управление аукционом.`;
     await Promise.all(ADMIN_IDS.map((a) => tgSend(a, msg)));
     return json(200, { ok: true });
   }
 
   if (action === 'alert') {
-    // Распродажа: «Предупредить, пока цена не выросла до…» — цена должна быть выше текущей и не выше максимума
+    // Аукцион: «Предупредить, пока цена не выросла до…» — цена должна быть выше текущей и не выше максимума
     const id = str(body.id, 40);
     const price = Math.round(Number(body.price) || 0);
     const r = await updateLot(s, id, (lot) => {
@@ -277,7 +277,7 @@ export default async (req) => {
       status: 'active', paused: 0, hold: null, offers: [], createdAt: now,
     };
     if (!lot.itemId || !lot.itemName) return json(400, { ok: false, error: 'Выберите набор' });
-    // распродажа: lot.min — цена на старте, lot.start — максимальная цена
+    // аукцион: lot.min — цена на старте, lot.start — максимальная цена
     if (!(lot.start > lot.min && lot.min > 0)) return json(400, { ok: false, error: 'Максимальная цена должна быть больше цены на старте' });
     if (!lot.floor) lot.floor = lot.min;
     if (lot.floor > lot.start) return json(400, { ok: false, error: 'Порог предложений не может быть выше максимальной цены' });
@@ -341,7 +341,7 @@ export default async (req) => {
     const lot = r.lot;
     if (accept) {
       const res = await sendSaleOnce(s, lot.id, no, [
-        `🏷 Распродажа: принято предложение ${no} — Maison Forfe`, '',
+        `🔨 Аукцион: принято предложение ${no} — Maison Forfe`, '',
         `• ${lot.itemName} — 1 шт.`, `Цена по предложению: ${sum(offer.price)}`, '',
         `Имя: ${offer.name || '—'}`, `Телефон: ${offer.phone}`, `Telegram: ${offer.username ? '@' + offer.username + ' ' : ''}(ID ${offer.uid})`, '',
         'Адрес уточните при звонке.',

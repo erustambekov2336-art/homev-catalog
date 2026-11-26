@@ -7,14 +7,13 @@
 //   REQUIRE_TELEGRAM  — "1", чтобы принимать заказы только из Telegram
 //
 // Дополнительно функция:
-//   • проверяет, что сертификат 500 000 сум клиент использует один раз (хранилище Netlify Blobs);
+//   • проверяет промокод: действует ли он, верно ли посчитана скидка и не использовал ли его клиент раньше;
 //   • добавляет заказанные наборы в ленту «Недавно заказали» (без имён и телефонов).
 import { getStore } from '@netlify/blobs';
 import { json, verifyInitData, STORE_NAME } from '../lib/tg.mjs';
 import { recordOrder } from '../lib/stats.mjs';
+import { loadPromos, updatePromos, discountFor, normCode, usedKey } from '../lib/promo.mjs';
 
-const CERT_AMOUNT = 500000;
-const CERT_MIN = 3000000;
 const sum = (n) => Math.round(Number(n) || 0).toLocaleString('ru-RU').replace(/\s/g, ' ') + ' сум';
 
 async function addToFeed(store, items) {
@@ -62,7 +61,7 @@ export default async (req) => {
       const res = await store.setJSON(lockKey, { state: 'sending', at: Date.now() }, { onlyIfNew: true });
       if (res && res.modified === false) {
         const prev = await store.get(lockKey, { type: 'json' }).catch(() => null);
-        if (prev?.state === 'sent') return json(200, { ok: true, dup: true, certOk: prev.certOk !== false, feed: prev.feed || 'added' });
+        if (prev?.state === 'sent') return json(200, { ok: true, dup: true, discOk: prev.discOk !== false, feed: prev.feed || 'added' });
         if (prev && Date.now() - Number(prev.at || 0) < 60000) return json(409, { ok: false, error: 'in_progress' });
         await store.setJSON(lockKey, { state: 'sending', at: Date.now() }); // прошлая попытка оборвалась на середине
       }
@@ -71,30 +70,39 @@ export default async (req) => {
   }
   const unlock = () => (locked && store ? store.delete(lockKey).catch(() => {}) : null);
 
-  // --- проверка сертификата
+  // --- проверка промокода
   const notes = [];
   let reservedKey = null;
   const discount = Number(meta.discount) || 0;
   const subtotal = Number(meta.sub) || 0;
-  if (discount > 0) {
-    if (!user) {
-      notes.push(`⚠️ Сертификат применён вне Telegram, проверить нельзя. Без сертификата к оплате: ${sum(subtotal)}`);
-    } else if (discount !== CERT_AMOUNT || subtotal < CERT_MIN) {
-      notes.push(`⚠️ Сертификат применён неверно — скидку не давать. К оплате: ${sum(subtotal)}`);
+  const code = normCode(meta.promo);
+  if (discount > 0 || code) {
+    if (!code) {
+      notes.push(`⚠️ Скидка без промокода — скидку не давать. К оплате: ${sum(subtotal)}`);
     } else if (!store) {
-      notes.push('⚠️ Не удалось проверить сертификат — уточните вручную.');
+      notes.push(`⚠️ Не удалось проверить промокод ${code} — уточните вручную.`);
     } else {
-      const key = `cert/${user.id}`;
       try {
-        const res = await store.setJSON(key, { order: String(meta.no || '').slice(0, 40), at: Date.now() }, { onlyIfNew: true });
-        if (res.modified) {
-          reservedKey = key;
-        } else {
-          const prev = await store.get(key, { type: 'json' }).catch(() => null);
-          notes.push(`⚠️ Сертификат уже использован${prev?.order ? ' в заказе ' + prev.order : ''} — скидку не давать. К оплате без сертификата: ${sum(subtotal)}`);
+        const { map } = await loadPromos(store);
+        const p = map[code];
+        const expect = discountFor(p, subtotal);
+        if (!p || !p.active) {
+          notes.push(`⚠️ Промокод ${code} не действует — скидку не давать. К оплате: ${sum(subtotal)}`);
+        } else if (expect !== discount) {
+          notes.push(`⚠️ Скидка по промокоду ${code} посчитана неверно — правильно −${sum(expect)}. К оплате: ${sum(subtotal - expect)}`);
+        } else if (p.once && !user) {
+          notes.push(`⚠️ Промокод ${code} применён вне Telegram — нельзя проверить, использовал ли его клиент раньше.`);
+        } else if (p.once) {
+          const key = usedKey(code, user.id);
+          const res = await store.setJSON(key, { order: String(meta.no || '').slice(0, 40), at: Date.now() }, { onlyIfNew: true });
+          if (!res || res.modified !== false) reservedKey = key;
+          else {
+            const prev = await store.get(key, { type: 'json' }).catch(() => null);
+            notes.push(`⚠️ Клиент уже использовал промокод ${code}${prev?.order ? ' в заказе ' + prev.order : ''} — скидку не давать. К оплате: ${sum(subtotal)}`);
+          }
         }
       } catch {
-        notes.push('⚠️ Не удалось проверить сертификат — уточните вручную.');
+        notes.push(`⚠️ Не удалось проверить промокод ${code} — уточните вручную.`);
       }
     }
   }
@@ -118,7 +126,7 @@ export default async (req) => {
   }
 
   if (!sent) {
-    // заказ не ушёл — сертификат не считаем использованным
+    // заказ не ушёл — промокод не считаем использованным
     if (reservedKey && store) await store.delete(reservedKey).catch(() => {});
     await unlock();
     return json(502, { ok: false, error: 'telegram' });
@@ -129,9 +137,14 @@ export default async (req) => {
   if (user && store) await store.delete(`cart/${user.id}`).catch(() => {});
 
   // --- статистика для владельца (тестовые заказы не считаем)
+  // --- промокод сработал — считаем использование (видно владельцу в «Промокоды»)
+  if (store && code && discount > 0 && notes.length === 0 && !meta.test) {
+    await updatePromos(store, (m) => { if (!m[code]) return false; m[code] = { ...m[code], uses: (m[code].uses || 0) + 1 }; }).catch(() => {});
+  }
+
   if (store && !meta.test) {
-    const certOk = notes.length === 0;
-    const total = Math.max(0, subtotal - (certOk ? discount : 0)) || subtotal;
+    const discOk = notes.length === 0;
+    const total = Math.max(0, subtotal - (discOk ? discount : 0)) || subtotal;
     await recordOrder(store, { items: meta.items, total, source: 'cart' }).catch((e) => console.error('stats failed', e));
   }
 
@@ -145,9 +158,9 @@ export default async (req) => {
     try { await addToFeed(store, meta.items); } catch (e) { feed = 'store_error'; console.error('feed write failed', e); }
   }
   if (feed !== 'added') console.log('feed skipped:', feed, meta.no || '');
-  if (locked) await store.setJSON(lockKey, { state: 'sent', at: Date.now(), no: String(meta.no || '').slice(0, 40), certOk: notes.length === 0, feed }).catch(() => {});
+  if (locked) await store.setJSON(lockKey, { state: 'sent', at: Date.now(), no: String(meta.no || '').slice(0, 40), discOk: notes.length === 0, feed }).catch(() => {});
 
-  return json(200, { ok: true, certOk: notes.length === 0, feed });
+  return json(200, { ok: true, discOk: notes.length === 0, feed });
 };
 
 export const config = { path: '/api/order' };
