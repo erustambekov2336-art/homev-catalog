@@ -5,10 +5,13 @@
 //   • одно напоминание на одну и ту же корзину и не чаще раза в 3 дня;
 //   • только с 10:00 до 20:59 по Ташкенту;
 //   • в сообщении есть кнопка «Больше не напоминать».
+// С 9 по 20 декабря: если в корзине есть наборы — строка про скидку −10%.
+// Эта же функция один раз публикует в канале пост о старте акции (9 декабря, 09:00).
 // Если клиент заблокировал бота — запись удаляется.
 import { getStore } from '@netlify/blobs';
 import { STORE_NAME } from '../lib/tg.mjs';
 import { dm, esc, num } from '../lib/channel.mjs';
+import { saleOn, isSetName, salePostOnce } from '../lib/sale.mjs';
 
 const DAY = 86400000;
 const AFTER_MS = 1 * DAY;
@@ -22,18 +25,22 @@ const T = {
     hi: (n, s) => `Вы оставили в корзине ${n} ${n === 1 ? 'товар' : n < 5 ? 'товара' : 'товаров'} на <b>${s} сум</b>:`,
     more: (n) => `…и ещё ${n}`,
     end: 'Товары ждут вас — оформить заказ можно в пару нажатий.',
+    sale: '🎄 В вашей корзине есть наборы — сейчас на них <b>−10% до 20 декабря</b>. Цена со скидкой — в корзине.',
     open: 'Открыть корзину', off: 'Больше не напоминать',
   },
   uz: {
     hi: (n, s) => `Savatingizda ${n} ta mahsulot qoldi, jami <b>${s} so‘m</b>:`,
     more: (n) => `…va yana ${n} ta`,
     end: 'Mahsulotlar sizni kutmoqda — buyurtmani bir necha bosishda rasmiylashtirish mumkin.',
+    sale: '🎄 Savatingizda to‘plamlar bor — hozir ularga <b>20-dekabrgacha −10%</b>. Chegirmali narx — savatda.',
     open: 'Savatni ochish', off: 'Boshqa eslatmang',
   },
 };
 
 export default async () => {
   const now = Date.now();
+  // пост в канал о старте новогодней акции (один раз, 9 декабря с 09:00)
+  await salePostOnce(getStore({ name: STORE_NAME, consistency: 'strong' }), now).catch((e) => console.error('sale post', e));
   const hour = new Date(now + 5 * 3600000).getUTCHours(); // Ташкент, UTC+5
   if (hour < 10 || hour >= 21) return new Response('quiet hours');
   if (!siteUrl()) return new Response('no URL');
@@ -55,8 +62,10 @@ export default async () => {
     const count = c.items.reduce((a, x) => a + (x[1] || 1), 0);
     const lines = c.items.slice(0, 4).map((x) => `• ${esc(x[2] || 'Товар')}${x[1] > 1 ? ' × ' + x[1] : ''}`);
     if (c.items.length > 4) lines.push(t.more(c.items.length - 4));
+    const hasSet = saleOn(now) && c.items.some((x) => x[4] || isSetName(x[2]));
     const html = () => [
       t.hi(count, num(c.total)), '', ...lines, '',
+      ...(hasSet ? [t.sale, ''] : []),
       t.end,
     ].join('\n');
 

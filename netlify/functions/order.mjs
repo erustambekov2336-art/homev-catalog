@@ -145,7 +145,7 @@ export default async (req) => {
   if (store && !meta.test) {
     const discOk = notes.length === 0;
     const total = Math.max(0, subtotal - (discOk ? discount : 0)) || subtotal;
-    await recordOrder(store, { items: meta.items, total, source: 'cart' }).catch((e) => console.error('stats failed', e));
+    await recordOrder(store, { items: meta.items, total, source: 'cart', sale: meta.sale }).catch((e) => console.error('stats failed', e));
   }
 
   // feed — почему заказ попал или не попал в ленту (видно в консоли браузера и логах Netlify)

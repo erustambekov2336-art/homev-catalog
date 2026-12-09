@@ -22,7 +22,8 @@ async function bumpDay(store, ts, fn) {
 }
 
 // items: [[id, штук], ...]; total — сумма к оплате в сумах; source: 'cart' | 'auction'
-export async function recordOrder(store, { items, total, source = 'cart', ts = Date.now() }) {
+// sale: { sum, save } — заказ с наборами по акции: сумма этих наборов и выгода клиента
+export async function recordOrder(store, { items, total, source = 'cart', sale = null, ts = Date.now() }) {
   const list = (Array.isArray(items) ? items : [])
     .filter((x) => Array.isArray(x) && ID_RE.test(String(x[0])))
     .slice(0, 100)
@@ -32,6 +33,12 @@ export async function recordOrder(store, { items, total, source = 'cart', ts = D
     d.orders += 1;
     d.revenue += sum;
     if (source === 'auction') d.auction += 1;
+    if (sale && Number(sale.save) > 0) {
+      d.sale = (d.sale || 0) + 1;
+      d.saleSum = (d.saleSum || 0) + Math.max(0, Math.round(Number(sale.sum) || 0));
+      d.saleSave = (d.saleSave || 0) + Math.max(0, Math.round(Number(sale.save) || 0));
+      d.saleRev = (d.saleRev || 0) + sum;
+    }
     for (const [id, q] of list) d.items[id] = (d.items[id] || 0) + q;
   });
 }
@@ -72,10 +79,17 @@ export async function summary(store, days = 30) {
   });
   const top = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, n]) => ({ id, n, ordered: ordered[id] || 0, viewed: viewed[id] || 0 }));
   const first = series.find((x) => x.orders || x.views);
+  // акция −10% на наборы (9–20 декабря): заказы с наборами по акции
+  const saleDays = Array.from({ length: 12 }, (_, i) => `2026-12-${String(9 + i).padStart(2, '0')}`);
+  const saleDocs = await Promise.all(saleDays.map((k) => store.get('stats/day/' + k, { type: 'json' }).catch(() => null)));
+  const sale = saleDocs.reduce((a, d) => (d ? {
+    orders: a.orders + (d.sale || 0), sum: a.sum + (d.saleSum || 0), save: a.save + (d.saleSave || 0), revenue: a.revenue + (d.saleRev || 0),
+    allOrders: a.allOrders + (d.orders || 0), allRevenue: a.allRevenue + (d.revenue || 0),
+  } : a), { orders: 0, sum: 0, save: 0, revenue: 0, allOrders: 0, allRevenue: 0 });
   return {
     today: total(1), week: total(7), month: total(days),
     series: series.slice(-14),
     topOrdered: top(ordered), topViewed: top(viewed),
-    since: first ? first.day : null, tz: 'Asia/Tashkent',
+    since: first ? first.day : null, tz: 'Asia/Tashkent', sale,
   };
 }
