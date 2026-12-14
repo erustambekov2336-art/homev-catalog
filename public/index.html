@@ -192,6 +192,8 @@ html.lite .fd{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(-
 .c-foot{display:flex;flex-direction:column;gap:10px;margin:auto 0 0;padding-top:10px}
 .c-price{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;margin:0 4px;font-size:16.5px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
 .c-price span{font-size:12.5px;font-weight:600;color:var(--ink2);letter-spacing:0}
+.c-was{margin:0 4px 3px;font-size:12.5px;font-weight:600;color:var(--accent)}.c-was s{color:var(--muted);font-weight:500}
+.p-was{margin-top:4px;font-size:13.5px;font-weight:600;color:var(--accent)}
 .c-price small{margin-left:auto;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0}
 .cbtn{width:100%;height:44px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:14.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px color-mix(in srgb,var(--accent) 30%,transparent)}
 .cbtn::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 55%);pointer-events:none}
@@ -482,6 +484,10 @@ html.lite .toast{background:var(--ink)}
 html.lite .ambient i{animation:none;filter:blur(40px)}
 html.lite .lg::after{display:none}
 /* акция на наборы */
+.chip.gard{gap:6px;padding-left:5px;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.chip.gard .gimg{width:26px;height:26px;border-radius:50%;background:#fff;object-fit:contain;flex:none}
+.chip.gard.on{box-shadow:none}
+.p-art{margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.35}
 .st-sale{margin-top:12px}.st-sale h3{display:inline-flex;align-items:center;gap:6px}.st-sale h3 svg{width:16px;height:16px;color:var(--accent)}.st-sale .st-ch-h>span{font-size:12.5px;color:var(--muted)}
 .sale-line{margin:6px 18px 2px;padding:9px 12px 9px 13px;border-radius:14px;background:var(--accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent);line-height:1.25;cursor:default;-webkit-tap-highlight-color:transparent}
 .sale-line[role=button]{cursor:pointer}
@@ -1117,8 +1123,59 @@ body.has-cbar .app{padding-bottom:calc(180px + var(--safe-bot))}
 @keyframes langIn{from{opacity:0;transform:scale(.94) translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.lang-pop{animation:none}}
 </style>
+<link rel="preload" as="image" href="/uploads/logo-480.jpg">
+<style id="splash-css">
+/* ЗАСТАВКА ПРИ ЗАПУСКЕ «Классика»: логотип, подпись, золотая полоска. Видна, пока грузится каталог */
+#splash{position:fixed;inset:0;z-index:9999;background:#F6F1E9;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding-bottom:6vh;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility .45s;font-family:-apple-system,BlinkMacSystemFont,Inter,Roboto,sans-serif}
+#splash.out{opacity:0;visibility:hidden}
+#splash .sp-logo{width:min(52vw,220px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 10px 30px rgba(165,128,63,.18);
+  opacity:0;transform:scale(.92);animation:spIn 1s cubic-bezier(.22,1,.36,1) .1s forwards}
+#splash .sp-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.18);display:block}
+#splash .sp-tag{margin-top:22px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8C8375;opacity:0;animation:spFade .8s .6s forwards}
+#splash .sp-bar{position:relative;margin-top:16px;width:130px;height:2px;border-radius:2px;background:rgba(165,128,63,.18);overflow:hidden}
+#splash .sp-bar i{position:absolute;inset:0;background:linear-gradient(90deg,#A5803F,#D9B872);transform-origin:left;transform:scaleX(0);animation:spFill 3s cubic-bezier(.4,0,.2,1) .3s forwards}
+#splash.done .sp-bar i{transition:transform .25s ease;transform:scaleX(1);animation:none}
+#splash .sp-slow{margin-top:14px;min-height:18px;font-size:13px;color:#8C8375;opacity:0;transition:opacity .6s}
+#splash.slow .sp-slow{opacity:1}
+#splash .sp-foot{position:absolute;bottom:max(24px,env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:12px;color:#b3a998}
+html[data-theme="dark"] #splash{background:#0C111C}
+html[data-theme="dark"] #splash .sp-logo{box-shadow:0 0 0 1px rgba(217,184,114,.25),0 12px 34px rgba(0,0,0,.5)}
+html[data-theme="dark"] #splash .sp-tag,html[data-theme="dark"] #splash .sp-slow{color:#8A93A8}
+html[data-theme="dark"] #splash .sp-foot{color:#5b6378}
+@keyframes spIn{to{opacity:1;transform:none}}
+@keyframes spFade{to{opacity:1}}
+@keyframes spFill{0%{transform:scaleX(0)}60%{transform:scaleX(.7)}100%{transform:scaleX(.9)}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important}}
+</style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Maison Forfè">
+  <div class="sp-logo"><img src="/uploads/logo-480.jpg" alt="Maison Forfè" decoding="async"></div>
+  <div class="sp-tag" id="spTag">Иранский фарфор в Ташкенте</div>
+  <div class="sp-bar"><i></i></div>
+  <div class="sp-slow" id="spSlow">Интернет медленный, ещё немного…</div>
+  <div class="sp-foot">@maisonforfe</div>
+</div>
+<script>
+/* заставка: сразу нужная тема и язык (до загрузки остального кода), «медленный интернет» через 4 с, страховка 12 с */
+(function(){try{
+  var tg=window.Telegram&&Telegram.WebApp,g=function(k){try{var v=localStorage.getItem(k);return v==null?null:JSON.parse(v)}catch(e){return null}};
+  var tp=g('mf_theme')||'auto',th=tp!=='auto'?tp:(tg&&tg.colorScheme)||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  document.documentElement.dataset.theme=th;
+  var bg=th==='dark'?'#0C111C':'#F6F1E9';try{tg&&tg.setHeaderColor&&tg.setHeaderColor(bg);tg&&tg.setBackgroundColor&&tg.setBackgroundColor(bg);}catch(e){}
+  var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user,ln=g('mf_lang')||(/^uz/i.test((u&&u.language_code)||navigator.language||'')?'uz':'ru');
+  var L={uz:['Toshkentda Eron chinnisi','Internet sekin, yana biroz…'],uzc:['Тошкентда Эрон чинниси','Интернет секин, яна бироз…']}[ln];
+  if(L){document.getElementById('spTag').textContent=L[0];document.getElementById('spSlow').textContent=L[1];}
+}catch(e){}
+  window.__spT0=Date.now();
+  window.__spSlow=setTimeout(function(){var s=document.getElementById('splash');s&&s.classList.add('slow');},4000);
+  window.hideSplash=function(){var s=document.getElementById('splash');if(!s||s.classList.contains('out'))return;
+    clearTimeout(window.__spSlow);var wait=Math.max(0,700-(Date.now()-window.__spT0));
+    setTimeout(function(){s.classList.add('done');setTimeout(function(){s.classList.add('out');setTimeout(function(){s.remove();},500);},180);},wait);};
+  setTimeout(window.hideSplash,12000);
+})();
+</script>
 <div class="app" id="app">
   <header class="top" id="top">
     <div class="top-row">
@@ -1241,6 +1298,7 @@ Object.assign(T.ru,{photoOf:'Фото {i} из {n}',zoomA:'Открыть фот
 Object.assign(T.uz,{photoOf:'Rasm {i} / {n}',zoomA:'Rasmni to‘liq ekranda ochish',prevP:'Oldingi rasm',nextP:'Keyingi rasm',zoomHint:'Kattalashtirish uchun ikki marta bosing',nPhoto:'{n} ta rasm'});
 Object.assign(T.ru,{queuedT:'Заказ сохранён',queuedS:'Сейчас нет связи. Заказ {n} отправится сам, как только появится интернет. Если закроете приложение — отправим при следующем открытии.',queuedSent:'Заказ {n} отправлен',queuedFail:'Заказ {n} не отправился — напишите менеджеру',stPending:'Ждёт отправки',stFailed:'Не отправлен',sendNow:'Отправить сейчас',offline:'Нет интернета',offlineQ:'Нет интернета — заказ отправится, когда связь вернётся'});
 Object.assign(T.uz,{queuedT:'Buyurtma saqlandi',queuedS:'Hozir aloqa yo‘q. Buyurtma {n} internet paydo bo‘lishi bilan o‘zi yuboriladi. Ilovani yopsangiz — keyingi ochilganda yuboramiz.',queuedSent:'Buyurtma {n} yuborildi',queuedFail:'Buyurtma {n} yuborilmadi — menejerga yozing',stPending:'Yuborilishini kutmoqda',stFailed:'Yuborilmadi',sendNow:'Hozir yuborish',offline:'Internet yo‘q',offlineQ:'Internet yo‘q — buyurtma aloqa tiklanganda yuboriladi'});
+Object.assign(T.ru,{artL:'Арт.',coatL:'покрытие',needTg:'Заказ можно оформить только в приложении Telegram. Откройте Maison Forfè через бота — корзина сохранится.',hsAsk:'Добавить Maison Forfè на главный экран телефона? Каталог будет открываться одним нажатием.'});Object.assign(T.uz,{artL:'Art.',coatL:'qoplama',needTg:'Buyurtmani faqat Telegram ilovasida berish mumkin. Maison Forfè’ni bot orqali oching — savat saqlanadi.',hsAsk:'Maison Forfè’ni telefon bosh ekraniga qo‘shasizmi? Katalog bir bosishda ochiladi.'});
 Object.assign(T.ru,{simSeries:'Из этой серии',simSets:'Похожие наборы',simItems:'Похожие товары'});
 Object.assign(T.uz,{simSeries:'Shu seriyadan',simSets:'O‘xshash to‘plamlar',simItems:'O‘xshash mahsulotlar'});
 Object.assign(T.ru,{shareT:'{n} — {x} · фарфор Maison Forfè',linkCopied:'Ссылка скопирована',linkCopyFail:'Не удалось скопировать ссылку',linkManual:'Скопируйте ссылку и отправьте её в чат — она откроет каталог сразу на этом товаре.',copy:'Скопировать',linkSelect:'Выделите текст и скопируйте вручную'});
@@ -1288,6 +1346,14 @@ Object.assign(T.uz,{stockN:'Mavjud: {n} dona',stockLow:'Qoldi: {n} dona',stockMa
 /* новые типы товаров (коллекция Bawaria) */
 Object.assign(TYPE_UZ,{'Креманки':'Muzqaymoq idishlari','Блюдо':'Lagan','Конфетница':'Konfetdon','Набор ёмкостей':'Idishlar to‘plami'});
 Object.assign(TYPE_ICON,{'Креманки':'bowl','Блюдо':'plate','Конфетница':'sugarbowl','Набор ёмкостей':'sugarbowl'});
+/* посуда для готовки Гардарика */
+Object.assign(TYPE_UZ,{'Сковорода':'Tova','Сотейник':'Chuqur tova','Вок':'Vok','Ковш':'Kovsh','Закаточная машинка':'Qopqoq yopish mashinkasi'});
+Object.assign(TYPE_ICON,{'Сковорода':'pan','Сотейник':'pan','Вок':'wok','Ковш':'ladle','Закаточная машинка':'seamer'});
+{const sv=d=>`<svg class="ci" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">${d}</svg>`;
+Object.assign(CAT_ICONS,{pan:sv('<ellipse cx="9" cy="13" rx="7" ry="4.2" stroke="currentColor" stroke-width="1.4"/><path d="M2 13v1.2C2 16.6 5.1 18.6 9 18.6s7-2 7-4.4V13" stroke="currentColor" stroke-width="1.4"/><path d="M15.6 11.6l6-3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
+ wok:sv('<path d="M2 11h14c0 4-3.1 7-7 7s-7-3-7-7z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M16 11.5l5.5-2.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 8.2c0-1.4 1.3-2.4 3-2.4s3 1 3 2.4" stroke="currentColor" stroke-width="1.2"/>'),
+ seamer:sv('<rect x="5.5" y="4" width="13" height="3.2" rx="1" stroke="currentColor" stroke-width="1.4"/><path d="M7 7.2v1.3c-1 .8-1.5 1.8-1.5 3V18a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6.5c0-1.2-.5-2.2-1.5-3V7.2" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 13.5h6M9 16.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>'),
+ ladle:sv('<path d="M3 10h11v4.5c0 2.2-1.8 4-4 4H7c-2.2 0-4-1.8-4-4V10z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 11.2l7-2.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>')});}
 T.uzc={};Object.keys(T.uz).forEach(k=>T.uzc[k]=toCyr(T.uz[k]));
 /* правка транслитерации: «chegirma» по-узбекски кириллицей пишется «чегирма», не «чэгирма» */
 Object.keys(T.uzc).forEach(k=>{T.uzc[k]=T.uzc[k].replace(/Чэгирма/g,'Чегирма').replace(/чэгирма/g,'чегирма').replace(/Маисон Форфè/g,'Maison Forfè');});
@@ -1559,6 +1625,7 @@ $('search').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();})
 let renderHero=function(){const el=$('hero');if(el)el.innerHTML='';};
 /* CHIPS / FILTERS */
 const BANDS=[['all',0,Infinity],['a',0,500000],['b',500000,1000000],['c',1000000,3000000],['d',3000000,Infinity]];
+const BLIN='__blin';
 function typeList(){const c={};S.items.forEach(i=>c[i.type]=(c[i.type]||0)+1);return Object.keys(c).sort((a,b)=>c[b]-c[a]).map(t=>[t,c[t]]);}
 function renderChips(){
   const el=$('chips');
@@ -1580,7 +1647,7 @@ function openFilter(){
 }
 function filtered(){
   const b=BANDS.find(x=>x[0]===S.band)||BANDS[0];
-  let list=S.items.filter(i=>(!S.saleOnly||i.old_uzs)&&(S.type==='all'||i.type===S.type)&&i.price_uzs>=b[1]&&i.price_uzs<b[2]);
+  let list=S.items.filter(i=>(!S.saleOnly||i.old_uzs)&&(!S.collOnly||i.collection===S.collOnly)&&(S.type==='all'||i.type===S.type||(S.type===BLIN&&/блин/i.test(i.name)))&&i.price_uzs>=b[1]&&i.price_uzs<b[2]);
   const qt=searchTokens(S.search);
   if(qt.length){
     const sc=new Map();list=list.filter(i=>{const s=matchItem(i,qt);if(s>0)sc.set(i.id,s);return s>0;});
@@ -1607,7 +1674,7 @@ const skel=s=>{let x=toLat(s).replace(/ch/g,'ç').replace(/sh/g,'ş');
      .replace(/w/g,'v').replace(/ph/g,'f').replace(/th/g,'t').replace(/kh/g,'h').replace(/ee|ea/g,'i').replace(/oo|ou/g,'u').replace(/yu/g,'u').replace(/ya/g,'a').replace(/yo/g,'o').replace(/y/g,'i');
   if(x.length>3)x=x.replace(/ue$/,'u').replace(/([^aeiouçş])e$/,'$1');
   return x.replace(/(.)\1+/g,'$1').replace(/ç/g,'ch').replace(/ş/g,'sh');};
-const SYN={сервиз:['набор'],сервиза:['набор'],сервизы:['набор'],сервис:['набор'],servis:['набор'],чашки:['чашка','кружка'],чашка:['чашка','кружка'],кружки:['кружка'],
+const SYN={закатка:['закаточная'],закатки:['закаточная'],закатку:['закаточная'],закаточный:['закаточная'],закаточная:['закаточная'],закаточные:['закаточная'],закрутка:['закаточная'],закрутки:['закаточная'],консервация:['закаточная'],консервирования:['закаточная'],машинка:['машинка'],qopqoq:['закаточная'],zakatka:['закаточная'],блины:['блин'],блинов:['блин'],блинница:['блин'],блинная:['блин'],сковородки:['сковорода'],сковороды:['сковорода'],сковороду:['сковорода'],tova:['сковорода'],skovoroda:['сковорода'],казаны:['казан'],qozon:['казан'],kazan:['казан'],кастрюли:['кастрюля'],кастрюлю:['кастрюля'],гардарика:['гардарика'],gardarika:['гардарика'],сервиз:['набор'],сервиза:['набор'],сервизы:['набор'],сервис:['набор'],servis:['набор'],чашки:['чашка','кружка'],чашка:['чашка','кружка'],кружки:['кружка'],
   тарелки:['тарелка'],пиалы:['пиала'],салатники:['салатник'],солонки:['солонка'],перечницы:['перечница'],чайники:['чайник'],
   piyola:['пиала'],choynak:['чайник'],likopcha:['тарелка'],kosa:['пиала'],vaza:['ваза'],oltin:['gold'],kumush:['silver'],kok:['blue'],oq:['white']};
 /* цвета и материалы по-русски → как они написаны в названиях */
@@ -1706,8 +1773,9 @@ function cardEl(it){
     cardCache[it.id]=el;
   }
   el.querySelector('.c-name').textContent=it.name;
-  el.querySelector('.c-meta').textContent=trType(it.type)+(it.qty?', '+it.qty+' '+tr('pcs'):'');
+  el.querySelector('.c-meta').textContent=it.code?it.collection+(it.coat?' · '+it.coat:''):trType(it.type)+(it.qty?', '+it.qty+' '+tr('pcs'):'');
   el.querySelector('.c-price').innerHTML=`${num(it.price_uzs)}<span>${esc(tr('sum'))}</span><small>$${it.price_usd}</small>`;
+  {let w=el.querySelector('.c-was');if(it.was_uzs&&it.old_uzs){if(!w){w=document.createElement('div');w.className='c-was';el.querySelector('.c-foot').before(w);}w.innerHTML=`<s>${num(it.old_uzs)}</s> · ${esc(tr('withDisc'))}`;}else if(w)w.remove();}
   setFavBtn(el.querySelector('.fav'),S.favs.includes(it.id),it.name);
   /* одна пометка на фото: «Новинка», «Новинка · мало» или «Мало» (вместо строки «Количество ограничено») */
   let nw=el.querySelector('.nbadge');
@@ -1717,7 +1785,7 @@ function cardEl(it){
   let sk=el.querySelector('.c-stock');
   if(typeof it.stock==='number'&&it.stock>0){if(!sk){sk=document.createElement('div');sk.className='c-stock';el.querySelector('.c-meta').after(sk);}
     sk.classList.toggle('low',it.stock<=3);sk.textContent=tr(it.stock<=3?'stockLow':'stockN',{n:it.stock});}else if(sk)sk.remove();
-  let sb=el.querySelector('.sbadge');if(it.old_uzs){if(!sb){sb=document.createElement('span');sb.className='sbadge';el.querySelector('.tile').appendChild(sb);}sb.textContent=tr('saleBadge');}else if(sb)sb.remove();
+  let sb=el.querySelector('.sbadge');if(it.old_uzs){if(!sb){sb=document.createElement('span');sb.className='sbadge';el.querySelector('.tile').appendChild(sb);}sb.textContent=offBadge(it);}else if(sb)sb.remove();
   el.classList.toggle('soldout',it.in_stock===false);
   /* несколько фото — точки внизу снимка (вместо плашки «2 фото») */
   const np=photosOf(it).length;let nb=el.querySelector('.pdots');
@@ -1819,6 +1887,13 @@ function productLink(it){
 async function shareProduct(it){
   hap();
   const url=productLink(it),text=tr('shareT',{n:it.name,x:money(it.price_uzs)});
+  /* Telegram 8.0+: готовая карточка с фото, ценой и кнопкой «Открыть» (сервер — /api/share). Не вышло — обычная ссылка. */
+  if(tg&&tg.shareMessage&&tg.initData&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')){
+    try{const r=await fetch('/api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,id:it.id,lang:S.lang})});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.ok&&j.msgId){tg.shareMessage(j.msgId,sent=>{if(sent)hap('ok');});return;}
+    }catch(e){}
+  }
   if(tg&&tg.openTelegramLink&&tg.platform&&tg.platform!=='unknown'&&/^https:\/\/t\.me\//.test(url)){
     try{tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text));return;}catch(e){}
   }
@@ -1851,7 +1926,7 @@ function openProduct(id){
     :`<div class="tile" style="position:absolute;inset:0">${imgTag(it)}</div>`;
   const body=`<div class="p-photo">${gal}<button class="fav press" id="pFav">${ic('heart')}</button></div>
    <h3 class="p-name" id="pName">${esc(it.name)}</h3>
-   <div class="p-head"><b>${num(it.price_uzs)}</b><span>${esc(tr('sum'))}</span>${it.old_uzs?`<s class="p-old">${num(it.old_uzs)}</s><em class="p-off">${esc(tr('saleBadge'))}</em>`:''}</div>
+   <div class="p-head"><b>${num(it.price_uzs)}</b><span>${esc(tr('sum'))}</span>${it.old_uzs?`<s class="p-old">${num(it.old_uzs)}</s><em class="p-off">${esc(offBadge(it))}</em>`:''}</div>${it.was_uzs&&it.old_uzs?`<div class="p-was">${esc(tr('withDisc'))}</div>`:''}
    <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap"><span class="pill${it.in_stock===false?' off':''}"><i></i>${esc(tr(it.in_stock===false?'outStock':'inStock'))}</span><span class="p-sub" style="margin:0">${esc(trType(it.type))}</span></div>
    <div class="specs"><div class="spec"><div class="k">${esc(tr('collection'))}</div><div class="v">${esc(it.collection||'—')}</div></div><div class="spec"><div class="k">${esc(tr('items'))}</div><div class="v">${it.qty||'—'}</div></div><div class="spec"><div class="k">USD</div><div class="v">$${it.price_usd}</div></div></div>
    ${(it.badges||[]).length?`<div class="lbl" style="margin-top:18px">${esc(tr('care'))}</div><div class="badges">${it.badges.map(b=>`<img alt="" src="${BASE}badges/s/${esc(b)}" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=this.src.replace('/badges/s/','/badges/')}">`).join('')}</div>`:''}
@@ -2099,7 +2174,7 @@ function orderNo(){const d=new Date();return 'MF-'+String(d.getFullYear()).slice
 const ru=n=>num(n)+' сум';
 function orderText(no,t){
   const L=['🛍 Новый заказ '+no+' — Maison Forfe',''];
-  cartIds().forEach(id=>{const it=S.byId[id];L.push('• '+it.name+' — '+S.cart[id]+' шт. × '+ru(it.price_uzs)+(it.old_uzs?' (акция −'+SALE.pct+'%, было '+ru(it.old_uzs)+')':''));});
+  cartIds().forEach(id=>{const it=S.byId[id];L.push('• '+it.name+(it.code?' (арт. '+it.code+')':'')+' — '+S.cart[id]+' шт. × '+ru(it.price_uzs)+(it.old_uzs?(it.was_uzs?' (со скидкой, было '+ru(it.old_uzs)+')':' (акция −'+SALE.pct+'%, было '+ru(it.old_uzs)+')'):''));});
   L.push('');
   if(t.applied){L.push('Сумма: '+ru(t.sub));L.push('🏷 Промокод '+S.promo.code+' ('+(S.promo.type==='pct'?'−'+S.promo.value+'%':'−'+ru(S.promo.value))+'): −'+ru(t.discount));}
   if(saleSave())L.push('🎄 Выгода клиента по акции −'+SALE.pct+'% на наборы: '+ru(saleSave()));
@@ -2112,19 +2187,19 @@ function orderText(no,t){
   return L.join('\n');
 }
 async function sendOrder(btn){
-  if(S.sending)return;S.sending=true;mbProgress(true);btn.disabled=true;btn.classList.add('loading');btn.setAttribute('aria-busy','true');btn.textContent=tr('sending');
+  if(S.sending)return;S.sending=true;closeGuard();mbProgress(true);btn.disabled=true;btn.classList.add('loading');btn.setAttribute('aria-busy','true');btn.textContent=tr('sending');
   const no=orderNo(),t=totals(),text=orderText(no,t);
   const p={oid:newOid(),no,text,initData:(tg&&tg.initData)||'',at:Date.now(),tries:0,next:0,
     meta:{no,items:cartIds().map(id=>[id,S.cart[id]]),sub:t.sub,sale:saleSave()?{save:saleSave(),sum:cartIds().reduce((a,id)=>a+(S.byId[id].old_uzs?S.byId[id].price_uzs*S.cart[id]:0),0)}:null,discount:t.discount,promo:t.applied?S.promo.code:'',test:/т[еe]ст|test/i.test(S.form.comment||'')}};
   p.meta.oid=p.oid;
   const res=navigator.onLine===false?{ok:false,retry:true}:await postOrder(p);
   const ok=res.ok,feedSt=res.feed||'';
-  S.sending=false;mbProgress(false);
+  S.sending=false;closeGuard();mbProgress(false);
   btn.classList.remove('loading');btn.removeAttribute('aria-busy');
   /* нет связи или сервер временно недоступен — сохраняем заказ и отправим сами, как только появится интернет */
   if(!ok&&res.retry){hap('ok');p.tries=1;p.next=Date.now()+5000;outboxPut(p);finishOrder(p,t,{pending:true});return;}
-  if(!ok){hap('err');btn.disabled=false;btn.textContent=tr('confirm');toast(tr('sendErr').split('.')[0],'x');
-    const n=document.createElement('div');n.className='err';n.setAttribute('role','alert');n.style.cssText='justify-content:center;margin:0 0 10px';n.textContent=tr('sendErr');const old=btn.parentElement.querySelector('.err');old&&old.remove();btn.before(n);return;}
+  if(!ok){hap('err');btn.disabled=false;btn.textContent=tr('confirm');const em=res.error==='not_telegram'?tr('needTg'):tr('sendErr');toast(em.split('.')[0],'x');
+    const n=document.createElement('div');n.className='err';n.setAttribute('role','alert');n.style.cssText='justify-content:center;margin:0 0 10px';n.textContent=em;const old=btn.parentElement.querySelector('.err');old&&old.remove();btn.before(n);return;}
   hap('ok');
   finishOrder(p,t,{feed:feedSt});
 }
@@ -2141,8 +2216,17 @@ function finishOrder(p,t,{pending,feed}){
       ?`<div class="center"><div class="done-ic" style="background:var(--accent-soft);color:var(--accent)">${ic('clock')}</div><div class="h1">${esc(tr('queuedT'))}</div><p class="lead">${esc(tr('queuedS',{n:no}))}</p></div>`
       :`<div class="center"><div class="done-ic">${ic('check')}</div><div class="h1">${esc(tr('doneT'))}</div><p class="lead">${esc(tr('doneS',{n:no}))}</p></div>`,
     foot:`<button class="btn full" id="doneOk">${esc(tr('ok'))}</button>`});
-  sh.el.querySelector('#doneOk').onclick=()=>{closeSheet();go('catalog');};useMain(sh,'#doneOk');
+  sh.el.querySelector('#doneOk').onclick=()=>{closeSheet();go('catalog');if(!pending)setTimeout(offerHomeScreen,700);};useMain(sh,'#doneOk');
   if(S.tab==='cart')renderCart();
+}
+/* ЯРЛЫК НА ГЛАВНОМ ЭКРАНЕ (Telegram 8.0+). Предлагаем один раз — после первого принятого заказа,
+   только если ярлыка ещё нет и телефон это умеет. Сначала наш вопрос, потом системное окно Telegram. */
+function offerHomeScreen(){
+  if(!tg||!tg.addToHomeScreen||!tg.checkHomeScreenStatus||!(tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')))return;
+  if(LS.get('mf_hs_asked',0))return;
+  try{tg.checkHomeScreenStatus(st=>{if(st!=='missed')return;LS.set('mf_hs_asked',Date.now());
+    const ask=()=>{hap();tg.addToHomeScreen();};
+    if(tg.showConfirm)tg.showConfirm(tr('hsAsk'),ok=>{if(ok)ask();});else ask();});}catch(e){}
 }
 /* сервер добавил заказ в ленту — показываем сразу, не дожидаясь хранилища */
 function feedAfterOrder(feedSt,ids){
@@ -2157,8 +2241,17 @@ function feedAfterOrder(feedSt,ids){
 const OUTBOX='mf_outbox_v1_'+UID;
 const newOid=()=>{try{if(crypto.randomUUID)return crypto.randomUUID();}catch(e){}return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);};
 const outboxGet=()=>LS.get(OUTBOX,[]);
-const outboxPut=p=>{const a=outboxGet().filter(x=>x.oid!==p.oid);a.push(p);LS.set(OUTBOX,a);};
-const outboxDel=oid=>LS.set(OUTBOX,outboxGet().filter(x=>x.oid!==oid));
+const outboxPut=p=>{const a=outboxGet().filter(x=>x.oid!==p.oid);a.push(p);LS.set(OUTBOX,a);closeGuard();};
+const outboxDel=oid=>{LS.set(OUTBOX,outboxGet().filter(x=>x.oid!==oid));closeGuard();};
+/* «Закрыть приложение?» — Telegram спрашивает, только пока это важно: заказ отправляется, заказ ждёт интернета
+   или клиент прямо сейчас печатает в форме оформления. В остальное время приложение закрывается без вопросов. */
+let guardOn=false;
+function closeGuard(){if(!tg||!tg.enableClosingConfirmation)return;
+  const a=document.activeElement,typing=!!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.closest&&a.closest('#v-cart'));
+  let q=false;try{q=outboxGet().length>0;}catch(e){}
+  const on=!!(S.sending||q||typing);if(on===guardOn)return;guardOn=on;
+  try{on?tg.enableClosingConfirmation():tg.disableClosingConfirmation();}catch(e){}}
+document.addEventListener('focusin',closeGuard);document.addEventListener('focusout',()=>setTimeout(closeGuard,0));
 async function postOrder(p){
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;const tm=setTimeout(()=>ctl&&ctl.abort(),15000);
   try{
@@ -2452,6 +2545,7 @@ function handleStart(){
   const gq=new URLSearchParams(location.search).get('go')||location.hash.slice(1).split(/[&?#]/)[0];
   if(gq==='cart'||sp==='cart'){go('cart');return;}
   if(gq==='sale'||sp==='sale'){setSaleOnly(true);return;}
+  if(gq==='gardarika'||sp==='gardarika'){setCollOnly(GARD);return;}
   if(gq==='nocart'||sp==='nocart'){setRemind(false);go('cart');setTimeout(()=>toast(tr('remOff'),'bell'),400);return;}
   let m;
   /* товар: из Telegram — ?startapp=i_<id>, из браузера — #i_<id> */
@@ -2795,7 +2889,7 @@ T.ru.updCart='Изменить в корзине';T.uz.updCart='Savatda o‘zgar
    Цена набора уменьшается прямо в каталоге — корзина, итог и заказ считаются уже по ней. */
 const SALE={from:Date.UTC(2026,11,8,19),to:Date.UTC(2026,11,20,19),pct:10,isSet:it=>/набор/i.test((it.type||'')+' '+(it.name||''))};
 const saleOn=()=>{const n=Date.now();return n>=SALE.from&&n<SALE.to;};
-function applySale(items){if(!saleOn())return items;items.forEach(it=>{if(!SALE.isSet(it)||it.old_uzs)return;
+function applySale(items){items.forEach(it=>{if(it.was_uzs>it.price_uzs&&!it.old_uzs){it.old_uzs=it.was_uzs;if(it.was_usd)it.old_usd=it.was_usd;}});if(!saleOn())return items;items.forEach(it=>{if(!SALE.isSet(it)||it.old_uzs)return;
   it.old_uzs=it.price_uzs;it.price_uzs=Math.round(it.price_uzs*(100-SALE.pct)/100/1000)*1000;
   if(it.price_usd){it.old_usd=it.price_usd;it.price_usd=Math.round(it.price_usd*(100-SALE.pct)/100);}});return items;}
 Object.assign(T.ru,{saleT:'−10% на все наборы',saleS:'9–20 декабря · в преддверии Нового года',saleSoonS:'старт 9 декабря · акция до 20 декабря',saleBadge:'−10%',saleWas:'было',saleShow:'Смотреть',saleOnly:'Показаны наборы со скидкой',saleReset:'Сбросить',saleLeft:'До конца акции',saleSoon:'До начала акции',saleUnits:'д,ч,м,с',saleSave:'Ваша выгода по акции'});
@@ -2803,16 +2897,17 @@ Object.assign(T.uz,{saleT:'Barcha to‘plamlarga −10%',saleS:'9–20-dekabr ·
 ['saleT','saleS','saleSoonS','saleBadge','saleWas','saleShow','saleOnly','saleReset','saleLeft','saleSoon','saleUnits','saleSave'].forEach(k=>T.uzc[k]=toCyr(T.uz[k]));
 I.alert='<path d="M12 4L2.8 19.5h18.4z"/><path d="M12 10v4.2"/><circle cx="12" cy="16.9" r=".9" fill="currentColor" stroke="none"/>';
 I.spark='<path d="M12 3l1.9 5.2L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.8z" fill="currentColor" stroke="none"/><path d="M19 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" stroke="none"/>';
+const offBadge=it=>it&&it.was_uzs?'−'+Math.round((1-it.price_uzs/it.was_uzs)*100)+'%':tr('saleBadge');
 const salePriceOf=it=>it.old_uzs?it.price_uzs:Math.round(it.price_uzs*(100-SALE.pct)/100/1000)*1000;
 const saleAt=ts=>ts>=SALE.from&&ts<SALE.to;
 /* сколько клиент экономит на акции: сумма (старая − новая) × кол-во */
 const saleSave=()=>cartIds().reduce((a,id)=>{const it=S.byId[id];return a+(it&&it.old_uzs?(it.old_uzs-it.price_uzs)*S.cart[id]:0);},0);
 const saleSaveRow=()=>{const v=saleSave();return v?`<div class="sum-row save"><span>${ic('spark')}${esc(tr('saleSave'))}</span><span>${money(v)}</span></div>`:'';};
 function cdParts(ms){ms=Math.max(0,ms);const t=Math.floor(ms/1000),p=n=>String(n).padStart(2,'0');return [Math.floor(t/86400),p(Math.floor(t%86400/3600)),p(Math.floor(t%3600/60)),p(t%60)];}
-function setSaleOnly(v){v=!!v&&S.items.some(i=>i.old_uzs);if(S.saleOnly===v&&!v)return;S.saleOnly=v;
+var setSaleOnly=function(v){v=!!v&&S.items.some(i=>i.old_uzs);if(S.saleOnly===v&&!v)return;S.saleOnly=v;
   if(v){S.type='all';if(S.tab!=='catalog')go('catalog');}
   renderHero();renderChips();S.shown=PAGE;renderGrid(true);
-  if(v){const g=$('chips');g&&g.scrollIntoView({behavior:'smooth',block:'start'});}}
+  if(v){const g=$('chips');g&&g.scrollIntoView({behavior:'smooth',block:'start'});}};
 renderHero=function(){const el=$('hero');if(!el)return;const now=Date.now();
   if(now>=SALE.to){el.innerHTML='';S.saleOnly=false;return;}
   const live=now>=SALE.from,u=tr('saleUnits').split(',');
@@ -2827,20 +2922,51 @@ renderHero=function(){const el=$('hero');if(!el)return;const now=Date.now();
 let saleWas=null;
 function saleTick(){const now=Date.now(),live=saleAt(now);
   if(saleWas!==null&&saleWas!==(live?'live':now>=SALE.to?'end':'soon')){ /* акция началась или закончилась, пока приложение открыто */
-    if(live)applySale(S.items);else S.items.forEach(it=>{if(it.old_uzs){it.price_uzs=it.old_uzs;delete it.old_uzs;if(it.old_usd){it.price_usd=it.old_usd;delete it.old_usd;}}});
+    if(live)applySale(S.items);else S.items.forEach(it=>{if(it.old_uzs&&!it.was_uzs){it.price_uzs=it.old_uzs;delete it.old_uzs;if(it.old_usd){it.price_usd=it.old_usd;delete it.old_usd;}}});
     saleWas=live?'live':now>=SALE.to?'end':'soon';S.saleOnly=false;Object.values(cardCache).forEach(e=>{const it=S.byId[e.dataset.id];it&&cardEl(it);});renderHero();renderGrid();if(S.tab==='cart')renderCart();renderNav();return;}
   saleWas=live?'live':now>=SALE.to?'end':'soon';
   const cd=$('saleCd');if(!cd)return;const v=cdParts((live?SALE.to:SALE.from)-now);
   cd.querySelectorAll('b').forEach((b,k)=>{if(b.textContent!==String(v[k]))b.textContent=v[k];});}
 setInterval(()=>{if(!document.hidden)saleTick();},1000);
 /* пометка «−10%» на фото набора */
+/* ПЛАШКА «ГАРДАРИКА» сверху каталога: нажатие показывает только посуду Гардарика */
+const GARD='Гардарика';
+Object.assign(T.ru,{gardT:'Новинка: посуда Гардарика',gardS:'Сковороды, кастрюли и воки для кухни',gardOnly:'Посуда Гардарика',gardN:'{n} товаров',gardChip:'Гардарика'});
+Object.assign(T.uz,{gardT:'Yangi: Gardarika idishlari',gardS:'Tovalar, qozonlar va voklar',gardOnly:'Gardarika idishlari',gardN:'{n} ta mahsulot',gardChip:'Gardarika'});
+['gardT','gardS','gardOnly','gardN','gardChip'].forEach(k=>T.uzc[k]=toCyr(T.uz[k]));
+function setCollOnly(c){S.collOnly=c||'';if(c){S.saleOnly=false;S.type='all';if(S.tab!=='catalog')go('catalog');}
+  renderHero();renderChips();S.shown=PAGE;renderGrid(true);const g=document.querySelector('#chips .chip.gard');g&&g.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'});}
+/* чип «Гардарика» в ряду фильтров сразу после «Все» */
+{const _rc=renderChips;renderChips=function(){_rc();const el=$('chips');const list=S.items.filter(i=>i.collection===GARD);if(!list.length)return;
+  const on=S.collOnly===GARD,ph=photoT(list.find(i=>/Сковорода \d/.test(i.name))||list[0]);
+  const b=document.createElement('button');b.className='chip gard press'+(on?' on':'');b.setAttribute('aria-pressed',on);
+  b.innerHTML=`${ph?`<img class="gimg" alt="" src="${esc(ph)}">`:''}${esc(tr('gardChip'))} <span class="n">${list.length}</span>`;
+  (el.querySelector('[data-t="all"]')||$('fBtn')).after(b);
+  b.onclick=()=>{hap('sel');setCollOnly(on?'':GARD);};
+  const all=el.querySelector('[data-t="all"]');
+  if(on&&S.type==='all'&&all){all.classList.remove('on');all.setAttribute('aria-pressed','false');}
+  if(all){const o=all.onclick;all.onclick=()=>{S.collOnly='';o();};}};}
+{const _sso=setSaleOnly;setSaleOnly=function(v){if(v)S.collOnly='';_sso(v);};}
+/* в начале ряда фильтров: Все · Закаточная машинка · Сковорода (вместе с Гардарикой) · Блинница · Гардарика · остальные типы */
+Object.assign(T.ru,{blinChip:'Блинница',withDisc:'со скидкой'});Object.assign(T.uz,{blinChip:'Blin tovasi',withDisc:'chegirma bilan'});T.uzc.blinChip=toCyr(T.uz.blinChip);T.uzc.withDisc=toCyr(T.uz.withDisc);
+CAT_ICONS.blin=CAT_ICONS.pan;
+{const _rc=renderChips;renderChips=function(){_rc();const el=$('chips');const all=el.querySelector('[data-t="all"]');if(!all)return;
+  let at=all;const put=b=>{if(b){at.after(b);at=b;}};
+  put(el.querySelector('[data-t="Закаточная машинка"]'));
+  put(el.querySelector('[data-t="Сковорода"]'));
+  const n=S.items.filter(i=>/блин/i.test(i.name)).length;
+  if(n){const on=S.type===BLIN,b=document.createElement('button');b.className='chip press'+(on?' on':'');b.dataset.t=BLIN;b.setAttribute('aria-pressed',on);
+    b.innerHTML=`${CAT_ICONS.blin||''}${esc(tr('blinChip'))} <span class="n">${n}</span>`;
+    b.onclick=()=>{hap('sel');S.type=on?'all':BLIN;S.shown=PAGE;renderChips();renderGrid(true);const x=$('chips').querySelector(`[data-t="${BLIN}"]`);x&&x.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});};
+    put(b);}
+  if(S.type===BLIN&&all.classList.contains('on')){all.classList.remove('on');all.setAttribute('aria-pressed','false');}};}
 /* BOOT */
 (function boot(){
   if(tg){try{tg.ready();tg.expand();tg.disableVerticalSwipes&&tg.disableVerticalSwipes();
     if(/^(ios|android)$/.test(tg.platform||'')&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')&&tg.requestFullscreen)tg.requestFullscreen();
   }catch(e){}}
   document.documentElement.lang=S.lang==='ru'?'ru':'uz';
-  applyTheme();renderTop();restoreAuction();renderNav();skeleton();
+  applyTheme();renderTop();restoreAuction();renderNav();skeleton();closeGuard();
   loadAuction();
   {const sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';if(location.hash==='#auction'||new URLSearchParams(location.search).get('go')==='auction'||/^(auction|remind_|offer_)/.test(sp))go('auction');}
   const sync=Promise.all([pullCloud(),syncCert()]);
@@ -2859,6 +2985,7 @@ setInterval(()=>{if(!document.hidden)saleTick();},1000);
     applySale(items);items.sort((x,y)=>(x.in_stock===false)-(y.in_stock===false)||(!x.photo)-(!y.photo));S.items=items;items.forEach(i=>S.byId[i.id]=i);S.loaded=true;
     Object.keys(S.cart).forEach(id=>{if(!S.byId[id])delete S.cart[id];});
     $('grid').innerHTML='';renderChips();renderGrid(true);renderHero();renderNav();setupInfinite();
+    window.hideSplash&&hideSplash();
     loadFeed();if(S.tab==='auction')renderAuction(true);
     netBar();flushOutbox(true);
     await sync;
@@ -2866,7 +2993,7 @@ setInterval(()=>{if(!document.hidden)saleTick();},1000);
     applyTheme();refreshLang();if(S.tab==='profile')renderProfile();Object.keys(cardCache).forEach(updateCardAction);renderNav();renderHero();
     handleStart();
 
-  }).catch(()=>{if(booted)return;$('grid').innerHTML='';$('catEmpty').innerHTML=`<div class="empty"><div class="ic">${ic('x')}</div><h3>Нет соединения</h3><p>Проверьте интернет и откройте каталог ещё раз.</p></div>`;});
+  }).catch(()=>{window.hideSplash&&hideSplash();if(booted)return;$('grid').innerHTML='';$('catEmpty').innerHTML=`<div class="empty"><div class="ic">${ic('x')}</div><h3>Нет соединения</h3><p>Проверьте интернет и откройте каталог ещё раз.</p></div>`;});
 })();
 </script>
 <script id="brand-v3-js">
@@ -2879,7 +3006,8 @@ Object.assign(T.ru,{dlvTash:'<b>Завтра</b> по Ташкенту · опл
 Object.assign(T.uz,{dlvTash:'Toshkent bo‘ylab <b>ertaga</b> · to‘lov olganda',dlvReg:'Viloyatlarga — to‘lovdan keyin pochta orqali',
   giftWith:'Shu mahsulot bilan <b>−500 000 so‘m</b> sovg‘a qo‘llanadi',giftLeft:'Sovg‘agacha <b>{x}</b> qoladi',
   cartGiftT:'Buyurtmangizga mos keladi',cbarGo:'Savat'});
-['dlvTash','dlvReg','giftWith','giftLeft','cartGiftT','cbarGo'].forEach(k=>T.uzc[k]=toCyr(T.uz[k]));
+['artL','coatL','needTg','hsAsk','dlvTash','dlvReg','giftWith','giftLeft','cartGiftT','cbarGo'].forEach(k=>T.uzc[k]=toCyr(T.uz[k]));
+['needTg','hsAsk'].forEach(k=>T.uzc[k]=T.uzc[k].replace(/Маисон Форф[eèе]/g,'Maison Forfè'));
 const trH=(k,v)=>esc(tr(k,v)).replace(/&lt;(\/?)b&gt;/g,'<$1b>'); /* перевод, в котором разрешён только <b> */
 const ORN=`<div class="orn" aria-hidden="true"><i></i><svg viewBox="0 0 26 12"><path d="M13 1.5l4 4.5-4 4.5-4-4.5z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="13" cy="6" r="1.1" fill="currentColor"/><circle cx="3.5" cy="6" r=".9" fill="currentColor"/><circle cx="22.5" cy="6" r=".9" fill="currentColor"/></svg><i></i></div>`;
 
@@ -2901,6 +3029,7 @@ openProduct=function(id){
   _openProduct(id);const it=S.byId[id];if(!it||!cur)return;const head=cur.el.querySelector('.p-head');if(!head)return;
   const tags=(it.new||it.limited)?`<div class="p-tags">${it.new?`<span class="tag-new">${esc(tr('newT'))}</span>`:''}${it.limited?`<span class="tag-lim">${ic('clock')}${esc(tr('limT'))}</span>`:''}</div>`:'';
   head.insertAdjacentHTML('afterend',`${tags}<div class="p-dlv"><div>${ic('truck')}<span>${trH('dlvTash')}</span></div><div>${ic('store')}<span>${esc(tr('dlvReg'))}</span></div></div>`);
+  if(it.code)head.insertAdjacentHTML('afterend',`<div class="p-art">${esc(tr('artL'))} ${esc(it.code)}${it.coat?` · ${esc(tr('coatL'))}: ${esc(it.coat)}`:''}</div>`);
   const sim=cur.el.querySelector('.sim');if(sim)sim.insertAdjacentHTML('beforebegin',ORN);
   /* остатки в карточке товара */
   const mx=maxQty(it),pill=cur.el.querySelector('.bd .pill');

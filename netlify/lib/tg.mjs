@@ -7,22 +7,32 @@ export const json = (status, body, headers = {}) =>
     headers: { 'Content-Type': 'application/json', ...headers },
   });
 
-// Проверяет подпись initData от Telegram. Возвращает пользователя или null.
+// Проверяет подпись initData от Telegram (core.telegram.org/bots/webapps). Возвращает пользователя или null.
+// Строже стандартного минимума: ограничен размер, повторяющиеся поля отклоняются, hash — ровно 64 hex-символа,
+// строка для подписи сортируется по имени поля, данные не старше 7 дней и не «из будущего».
 export function verifyInitData(initData, botToken) {
-  if (!initData || typeof initData !== 'string' || !botToken) return null;
-  const params = new URLSearchParams(initData);
-  const hash = params.get('hash');
-  if (!hash) return null;
+  if (!initData || typeof initData !== 'string' || initData.length > 8192 || !botToken) return null;
+  let params;
+  try { params = new URLSearchParams(initData); } catch { return null; }
+  const keys = [...params.keys()];
+  if (new Set(keys).size !== keys.length) return null; // одно поле дважды — подделка
+  const hash = params.get('hash') || '';
+  if (!/^[a-f0-9]{64}$/i.test(hash)) return null;
   params.delete('hash');
-  const checkString = [...params.entries()].map(([k, v]) => `${k}=${v}`).sort().join('\n');
+  const checkString = [...params.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([k, v]) => `${k}=${v}`)
+    .join('\n');
   const secret = crypto.createHmac('sha256', 'WebAppData').update(botToken).digest();
-  const calc = crypto.createHmac('sha256', secret).update(checkString).digest('hex');
-  if (calc.length !== hash.length || !crypto.timingSafeEqual(Buffer.from(calc), Buffer.from(hash))) return null;
-  const authDate = Number(params.get('auth_date') || 0);
-  if (!authDate || Date.now() / 1000 - authDate > 7 * 24 * 3600) return null;
+  const calc = crypto.createHmac('sha256', secret).update(checkString).digest();
+  const got = Buffer.from(hash, 'hex');
+  if (got.length !== calc.length || !crypto.timingSafeEqual(calc, got)) return null;
+  const authDate = Number(params.get('auth_date'));
+  const now = Date.now() / 1000;
+  if (!Number.isSafeInteger(authDate) || authDate > now + 300 || now - authDate > 7 * 24 * 3600) return null;
   try {
     const user = JSON.parse(params.get('user') || 'null');
-    return user && user.id ? user : null;
+    return user && Number.isSafeInteger(user.id) && user.id > 0 ? user : null;
   } catch {
     return null;
   }

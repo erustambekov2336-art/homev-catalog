@@ -4,14 +4,17 @@
 // Netlify → Project configuration → Environment variables:
 //   BOT_TOKEN         — токен бота от @BotFather (обязательно, как секрет)
 //   ORDER_CHAT_ID     — ID группы заказов, например -1004415110603 (обязательно)
-//   REQUIRE_TELEGRAM  — "1", чтобы принимать заказы только из Telegram
+//   ALLOW_BROWSER_ORDERS — "1", чтобы разрешить заказы вне Telegram (по умолчанию — только из Telegram)
 //
 // Дополнительно функция:
+//   • принимает заказы только из Telegram (подпись initData);
+//   • сам пересчитывает сумму по каталогу — подделанные цены видны менеджеру;
 //   • проверяет промокод: действует ли он, верно ли посчитана скидка и не использовал ли его клиент раньше;
 //   • добавляет заказанные наборы в ленту «Недавно заказали» (без имён и телефонов).
 import { getStore } from '@netlify/blobs';
 import { json, verifyInitData, STORE_NAME } from '../lib/tg.mjs';
 import { recordOrder } from '../lib/stats.mjs';
+import { checkOrderTotal } from '../lib/check-order.mjs';
 import { loadPromos, updatePromos, discountFor, normCode, usedKey } from '../lib/promo.mjs';
 
 const sum = (n) => Math.round(Number(n) || 0).toLocaleString('ru-RU').replace(/\s/g, ' ') + ' сум';
@@ -46,7 +49,7 @@ export default async (req) => {
   const meta = body.meta && typeof body.meta === 'object' ? body.meta : {};
 
   const user = verifyInitData(body.initData, BOT_TOKEN);
-  if (!user && process.env.REQUIRE_TELEGRAM === '1') return json(403, { ok: false, error: 'not_telegram' });
+  if (!user && process.env.ALLOW_BROWSER_ORDERS !== '1') return json(403, { ok: false, error: 'not_telegram' });
 
   let store = null;
   try { store = getStore({ name: STORE_NAME, consistency: 'strong' }); } catch { store = null; }
@@ -70,11 +73,15 @@ export default async (req) => {
   }
   const unlock = () => (locked && store ? store.delete(lockKey).catch(() => {}) : null);
 
-  // --- проверка промокода
+  // --- сверка суммы с каталогом: цены считает сервер, а не телефон
   const notes = [];
+  const chk = await checkOrderTotal(req.url, meta.items, meta.sub);
+  if (!chk.ok && chk.note) notes.push(chk.note);
+
+  // --- проверка промокода (от суммы по каталогу, если её удалось посчитать)
   let reservedKey = null;
   const discount = Number(meta.discount) || 0;
-  const subtotal = Number(meta.sub) || 0;
+  const subtotal = chk.expected ?? (Number(meta.sub) || 0);
   const code = normCode(meta.promo);
   if (discount > 0 || code) {
     if (!code) {
