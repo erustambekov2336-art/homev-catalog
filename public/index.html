@@ -794,6 +794,7 @@ h1.title{margin:0}
 .gal-s:focus-visible{outline-offset:-4px}
 .gal-zoom{position:absolute;left:12px;bottom:12px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.9);color:#5E574D;box-shadow:0 1px 3px rgba(0,0,0,.08);pointer-events:none}
 .gal-zoom svg{width:17px;height:17px}
+.gal-ph{display:none}.gal-s.noimg .gal-ph{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;color:#B8AE9F}.gal-s.noimg .gal-ph svg{width:72px;height:72px}
 .gal-dots{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,.75);pointer-events:none}
 .gal-dots i{width:6px;height:6px;border-radius:3px;background:rgba(34,31,27,.28);transition:width .3s var(--ease),background .3s}
 .gal-dots i.on{width:16px;background:#221F1B}
@@ -1921,7 +1922,7 @@ function openProduct(id){
   const it=S.byId[id];if(!it)return;hap();trackView(id);
   let q=S.cart[id]||1;const inCart=!!S.cart[id];const p=photo(it);
   const ph=photosOf(it),n=ph.length;
-  const gal=n?`<div class="gal" id="pGal">${ph.map((u,i)=>`<button class="gal-s" data-i="${i}" aria-label="${esc(tr('zoomA')+(n>1?' · '+tr('photoOf',{i:i+1,n}):'')+': '+it.name)}"><img alt="" src="${esc(u)}"${i?' loading="lazy"':''} decoding="async"></button>`).join('')}</div>
+  const gal=n?`<div class="gal" id="pGal">${ph.map((u,i)=>`<button class="gal-s" data-i="${i}" aria-label="${esc(tr('zoomA')+(n>1?' · '+tr('photoOf',{i:i+1,n}):'')+': '+it.name)}"><img alt="" src="${esc(u)}"${i?' loading="lazy"':''} decoding="async" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="gal-ph" aria-hidden="true">${CAT_ICONS[TYPE_ICON[it.type]]||''}</span></button>`).join('')}</div>
      <span class="gal-zoom" aria-hidden="true">${ic('expand')}</span>${n>1?`<div class="gal-dots" aria-hidden="true">${ph.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><span class="gal-n" id="pGalN" aria-hidden="true">1/${n}</span>`:''}`
     :`<div class="tile" style="position:absolute;inset:0">${imgTag(it)}</div>`;
   const body=`<div class="p-photo">${gal}<button class="fav press" id="pFav">${ic('heart')}</button></div>

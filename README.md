@@ -215,3 +215,11 @@ Site configuration → Environment variables:
 - Новый тип «Закаточная машинка» (uz: Qopqoq yopish mashinkasi), иконка `seamer`; поиск: закатка, закрутка, консервация, qopqoq, блины/блинница.
 - Ряд фильтров: Все · Закаточная машинка · Сковорода (все 55, вместе с Гардарикой) · Блинница (все товары со словом «блин» в названии: SCOVO + блинные сковороды Гардарики) · Гардарика · остальные типы. «Блинница» — не отдельный тип, а фильтр по названию (`BLIN` в `index.html`).
 - Постоянная скидка на товар: в `data.json` поля `was_uzs`/`was_usd` (старая цена), `price_uzs` — новая. В карточке «~~330 000~~ · со скидкой» и плашка с процентом (−39%), в заказе «(со скидкой, было …)», в карточке «Поделиться» — зачёркнутая цена. Не снимается в конце акции 20.12. Сейчас: «Калитва» 26 см — 330 000 → 200 000.
+
+## Сверка фото с прайсом «Zarin Qimet 2026.pdf» (15.12.2026)
+- Все 550 строк PDF сверены с фото каталога (фото из ячейки PDF ↔ фото товара).
+- Исправлено 14 товаров с чужим фото + добавлено фото Sepinood Purple 108 (не было):
+  Melanie 108, White Mug, Orange 12 T, Proja Plus 23, Village 12 C C, Sevil Yellow Bowl 16, Sepid Sadaf D.P25,
+  Sevil Yellow 12 T, Khatereh 12 C, Silver Liner Bowl 10, Isabel Platinum Tea Pot — новые фото `photos/PDF_<№ строки>.jpg` (вырезаны из PDF);
+  White Sumac Shaker → `White_Pepper_Shaker.jpg`, Mont Blanc Bowl 10 → `Zarin_Bowl_10.jpg` (в PDF то же фото).
+- По просьбе владельца: White Rose 108 → фото `White_Rose_18.jpg`; фото формы для запекания из PDF (`PDF_545.jpg`) → White Porcelain Bakeware Pot With Lid 21.
